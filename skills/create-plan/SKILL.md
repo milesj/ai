@@ -12,6 +12,7 @@ The reader is a fresh Claude session, or a developer, who has the repository but
 - Drafts: `docs/plans/draft/<name>.md`
 - Final plans: `docs/plans/<name>.md`
 - Specs: `docs/specs/`, which describe how the project's systems are meant to work. Read these, but don't edit them here.
+- ADRs: usually `docs/adr/`, which record decisions that bind several systems. Read these too, but don't edit them here.
 
 All are relative to the repository root. `<name>` is a short kebab-case description of the work, such as `add-lockfile-parser`.
 
@@ -49,7 +50,9 @@ Read the project's own rules: `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`, at
 
 Look in `docs/plans` and `docs/plans/draft` for a plan covering the same work. If there is one, update it instead of writing a second one that contradicts it. If it's related but different, read it for decisions that also apply here.
 
-Then list `docs/specs`, if it exists, and read every spec for a system this work touches, including systems it only affects indirectly. A spec says what is intended, which the code alone can't tell you.
+Then list `docs/specs`, if it exists, and read every spec for a system this work touches, including systems it only affects indirectly. Go by the `applies-to` paths where a spec has them. A spec says what is intended, which the code alone can't tell you.
+
+If the project keeps ADRs, read every accepted one that covers what this work touches, going by the `applies-to` paths in the file or by the index in `AGENTS.md`. Accepted ADRs are binding, so the plan has to follow them. Proposed ones aren't, but tell the user if one would change the plan once it's accepted.
 
 **If plan mode is active**, it only allows edits to its own plan file. Do the research and questions as normal, write the draft to that file, review it there, and present it for approval. Once approved, save it to `docs/plans/<name>.md` and stop, even though approval normally means starting work.
 
@@ -62,9 +65,9 @@ Tell each one the goal, the area it owns, and what to report:
 - how it works today, with `path:line` references
 - conventions and existing helpers the new work should follow or reuse
 - anything surprising, or that contradicts the request
-- where the code and the spec disagree, if you gave it one
+- where the code disagrees with a spec or ADR you gave it
 
-Include the paths of the specs that cover its area.
+Include the paths of the specs and ADRs that cover its area.
 
 Ask for facts, not proposals. An agent that sees one area will suggest a design that suits only that area.
 
@@ -84,7 +87,7 @@ Sort the results into requirements the plan must meet, cases it should handle, a
 
 Subagents can't ask the user anything, so gather their open questions along with your own and ask from this session.
 
-Ask only what the user alone can decide: scope, behaviour that users will notice, compatibility promises, trade-offs with no clear winner, and whether the spec or the code is right where they disagree in a way that affects this work. If the code, specs or docs can answer it, look it up. If there is an obvious default, use it and record it as an assumption.
+Ask only what the user alone can decide: scope, behaviour that users will notice, compatibility promises, trade-offs with no clear winner, and whether the spec or the code is right where they disagree in a way that affects this work. If the work can't be done without breaking an accepted ADR, that's a question too: change the approach, or supersede the ADR first with `create-adr`. If the code, specs or docs can answer it, look it up. If there is an obvious default, use it and record it as an assumption.
 
 For each question, say briefly what you found that raises it, give the realistic options, and recommend one. Ask them together, most consequential first, rather than one at a time. If an answer opens a new question that matters, ask again, but don't drag it out.
 
@@ -109,7 +112,7 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 <How the relevant code works today, with `path:line` references. Only what the steps below depend on.>
 
-**Specs:** <links to the specs this work touches, and what each one requires of it>
+**Specs and ADRs:** <links to the ones this work touches, and what each one requires of it>
 
 ## Decisions
 
@@ -137,6 +140,10 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 - `docs/specs/<system>.md` (<new or existing>): <what it should say that it doesn't now>
 
+## ADRs to write
+
+- <Decision>: <which systems it should bind, and why>
+
 ## Risks
 
 - <What could go wrong, how it would show up, and how to back out>
@@ -148,7 +155,9 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 Keep the status line current as the plan moves through the steps below, because it's how a later session knows where to resume. Leave out sections with nothing to say.
 
-Use "Spec changes" to say what the specs should describe once the work is done, but don't make writing them a step. `implement-plan` does that at the end, from what was really built. Elsewhere, link to specs instead of copying from them.
+Use "Spec changes" to say what the specs should describe once the work is done, but don't make writing them a step. `implement-plan` does that at the end, from what was really built. Elsewhere, link to specs and ADRs instead of copying from them.
+
+Use "ADRs to write" for a decision that other systems should follow too, not just the one being changed. Most plans have none. If one is listed, suggest `create-adr` when you ask for approval, since it's easier to agree on a rule before the code is built on it.
 
 Order the steps so that the project still builds and passes its tests after each one, which lets the work stop or be reviewed at any point. Describe the approach instead of writing out the code: code in a plan goes stale and hides the reasoning. The exception is where the exact shape matters, such as a public type, a schema, or a subtle algorithm.
 
@@ -156,7 +165,7 @@ Order the steps so that the project still builds and passes its tests after each
 
 You know what you meant, so you will read past the gaps. Use two subagents that haven't seen this conversation. Give them the path to the draft and the original request, but don't defend the plan or tell them what you're unsure about.
 
-- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without listing it under "Spec changes"?
+- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without listing it under "Spec changes"? Does any step break a rule of an accepted ADR?
 - **Implementer**: work through the steps as if about to do them. Where would you have to guess or stop? Is a step missing, out of order, or impossible to verify? Does the result deliver the original request?
 
 Ask both for specific problems with evidence, and make clear that finding none is an acceptable answer. Otherwise reviewers invent some.

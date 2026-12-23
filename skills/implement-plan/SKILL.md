@@ -11,6 +11,7 @@ Two things guide this skill. The user stays in control: nothing is committed unt
 
 - Plans: `docs/plans/<name>.md`, with unapproved drafts in `docs/plans/draft`
 - Specs: `docs/specs/<system>.md`
+- ADRs: usually `docs/adr/`, which record decisions that bind several systems
 
 Don't push or open a pull request unless asked.
 
@@ -23,11 +24,10 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 | Implementer (sections 2 and 3) | `opus`, `high` | latest Sol, `high` |
 | Code reviewer (section 3) | `opus`, `xhigh` | latest Sol, `xhigh` |
 | Plan reviewer (section 3) | `opus`, `xhigh` | latest Sol, `xhigh` |
-| Spec checker (section 4) | `sonnet`, `xhigh` | latest Terra, `xhigh` |
 
 Your job in this session is to brief them, check their work, and talk to the user. Leaving the code to subagents keeps this conversation short enough to last through a long plan.
 
-Put the project rules that apply to the task in every brief, because some subagents start without `CLAUDE.md` or `AGENTS.md`. Reviewers and checkers are read-only: they report back and change nothing. Implementers edit files, but never commit.
+Put the project rules that apply to the task in every brief, along with the paths of the ADRs that do, because some subagents start without `CLAUDE.md` or `AGENTS.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
 
 Below, "step" always means a step in the plan, and "section" means a part of this skill.
 
@@ -37,7 +37,7 @@ Below, "step" always means a step in the plan, and "section" means a part of thi
 
 **Check that it's approved.** If the status line says it's awaiting approval, ask whether the user approves it as it stands. If they do, move it to `docs/plans` and continue. If it hasn't been reviewed or has open questions that affect the work, recommend finishing it with `create-plan` first, but let the user decide.
 
-**Read what it relies on:** the whole plan, the project's own rules (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`), and the specs it links to.
+**Read what it relies on:** the whole plan, the project's own rules (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`), and the specs and ADRs it links to. If the project keeps ADRs, also look for accepted ones that cover these files but aren't in the plan, since they may be newer than it. Accepted ADRs are binding: if the plan breaks one, settle that with the user before starting.
 
 **Check that it still fits the code.** The status line names the commit the plan was based on. Look at what has changed since in the files it covers (`git diff --stat <commit> -- <files>`). If a change breaks one of its assumptions, tell the user what no longer holds and agree on a correction to the plan before starting. An implementer that finds the mismatch halfway through will improvise.
 
@@ -67,7 +67,7 @@ Take the steps in order, one at a time, since later steps build on earlier ones.
 - anything that turned out differently in earlier steps
 - what to report: what it changed, where it departed from the plan and why, and anything in the plan that turned out to be wrong
 
-Have it confirm that the project builds, if it can at this point. If the plan doesn't match the code, it should stop and report instead of inventing an alternative.
+Have it confirm that the project builds, if it can at this point. If the plan doesn't match the code, or a step can't be done without breaking an ADR, it should stop and report instead of inventing an alternative.
 
 **Check the result yourself.** Read the diff, not just the report. Is the step complete, does it follow the plan, and has it changed anything it shouldn't have? Send problems back to the same implementer, which still has the context.
 
@@ -105,9 +105,9 @@ If the conversation has become long, a committed step is a good place to stop. S
 Steps that each look right can still be wrong together. Once they're all committed, run the full test suite and compare it with the known failures, then send both reviewers in parallel. Give them the plan's path and the starting commit from its status line, and have them review everything from that commit to `HEAD`.
 
 - **Code reviewer**: bugs, security problems, broken compatibility, and missing tests, including in code that calls what changed. Try inputs and states that the tests don't cover.
-- **Plan reviewer**: does the result achieve the plan's goal? Check every step, decision, edge case and test in the plan against the code, along with the specs it links to. Look for anything missing, half finished, or left over.
+- **Plan reviewer**: does the result achieve the plan's goal? Check every step, decision, edge case and test in the plan against the code, along with the specs it links to and the accepted ADRs that cover the changed files. Look for anything missing, half finished, or left over.
 
-A finding needs a concrete situation and the wrong result that follows, or a specific part of the plan or a spec that isn't met. Tell reviewers that style preferences don't count and that finding nothing is a good result. This matters because the loop below ends only when they stop finding things, and a reviewer that feels obliged to report something never will.
+A finding needs a concrete situation and the wrong result that follows, or a specific part of the plan, a spec or an ADR that isn't met. Tell reviewers that style preferences don't count and that finding nothing is a good result. This matters because the loop below ends only when they stop finding things, and a reviewer that feels obliged to report something never will.
 
 Keep a review log at the end of the plan. Reviewers start with no memory of earlier rounds, and this conversation may end before the loop does, so the log is what carries the history forward.
 
@@ -136,51 +136,13 @@ Stop when a round produces no findings that hold up, and record that in the log.
 
 A plan describes work to be done, so it stops being useful once the work is finished. A spec describes how the system is meant to work, and stays true until someone decides to change it.
 
-**Write or update the spec.** Start from the plan's "Spec changes" section, if it has one, and look in `docs/specs`. If a spec already covers the system, update it, including when one of the plan's steps already did part of this. Create a new one only if there isn't one. Name it after the system, not the work: `config-formats.md`, not `support-json-ld-configs.md`.
+**Offer to record wider decisions.** If the plan lists ADRs to write that don't exist yet, or a decision made along the way should bind other systems too, offer to draft them with `create-adr` now. The plan still holds the reasoning, and the spec can then link to the ADR. If this work finishes what a draft ADR was waiting for, say that it's ready to be accepted.
 
-````markdown
-# <System>
+**Write or update the spec.** Run the `create-or-update-spec` skill with the plan's path, and tell it that the plan is built and that you're running it from here. It updates the spec that covers the system or creates one, has it checked against the code and the plan, and hands it back. Then carry on here with the approval below. If the skill isn't available, tell the user, and ask whether they want to install it first or have you write the spec without it.
 
-<What it does and why it exists. Two or three sentences.>
+**Ask the user to approve it.** Show them the spec with its summary of rule changes and anything unresolved, and say that approving it also deletes the plan. If the plan was never committed, point out that git can't bring it back. Mention any follow-up work the plan lists as out of scope, since deleting it would lose that too, and ask where they want it kept.
 
-## Flow chart
-
-```mermaid
-flowchart TD
-    A["<Part>"] -->|"<what passes between them>"| B["<Part>"]
-    B --> C{"<Decision>"}
-    C -->|"<case>"| D["<Part>"]
-    C -->|"<failure>"| E["<Error>"]
-```
-
-## Behaviour
-
-<How it is meant to work, as statements someone could check the code against. Include the edge cases and how failures are handled.>
-
-## Interface
-
-<The public API, config, file formats or commands that others rely on.>
-
-## Design decisions
-
-- **<Decision>**: <why it is this way, and what was rejected, if someone might be tempted to change it back>
-
-## Limits
-
-<What it deliberately doesn't do.>
-
-**Code:** <links to the main files and tests>
-````
-
-Include the flow chart when several parts interact, or when data passes through stages or branches that are hard to follow in prose. Leave it out for a system with one part or a straight line of calls. Use the names from the code, in quotes because characters like `()` break Mermaid otherwise. Include the failure paths that matter, and keep it to about a dozen boxes: one that shows every function is harder to read than the code. If the interaction is mainly about who calls whom and in what order, use a Mermaid `sequenceDiagram` instead.
-
-Leave out sections with nothing to say. Describe what was built, not what was planned, and leave out the history: no steps, dates, or "previously". Link to files without line numbers, which go stale.
-
-**Check it.** The spec is about to become the only record, so have a spec checker compare it with the code and with the plan. Is every statement true, and does the flow chart match how the parts really connect? Is anything in the plan or its review log that will still matter later, such as a decision, an edge case, a known risk or a problem the user chose to leave, missing from the spec?
-
-**Ask the user to approve it.** Show them the spec, and say that approving it also deletes the plan. If the plan was never committed, point out that git can't bring it back. Mention any follow-up work the plan lists as out of scope, since deleting it would lose that too, and ask where they want it kept.
-
-**Commit both together.** Once they approve, delete the plan, fix any links that pointed to it, and commit that with the spec.
+**Commit both together.** Once they approve, delete the plan, fix any links that pointed to it, and commit that with the spec and any ADR drafted above.
 
 ## 5. Finish
 
