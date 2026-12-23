@@ -133,6 +133,10 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 <What to test beyond the per-step checks, and where those tests go.>
 
+## Spec changes
+
+- `docs/specs/<system>.md` (<new or existing>): <what it should say that it doesn't now>
+
 ## Risks
 
 - <What could go wrong, how it would show up, and how to back out>
@@ -144,7 +148,7 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 Keep the status line current as the plan moves through the steps below, because it's how a later session knows where to resume. Leave out sections with nothing to say.
 
-If the work changes behaviour that a spec describes, add a step that updates the spec and say what should change in it. Otherwise the spec is wrong as soon as the plan is carried out. Link to specs instead of copying from them.
+Use "Spec changes" to say what the specs should describe once the work is done, but don't make writing them a step. `implement-plan` does that at the end, from what was really built. Elsewhere, link to specs instead of copying from them.
 
 Order the steps so that the project still builds and passes its tests after each one, which lets the work stop or be reviewed at any point. Describe the approach instead of writing out the code: code in a plan goes stale and hides the reasoning. The exception is where the exact shape matters, such as a public type, a schema, or a subtle algorithm.
 
@@ -152,7 +156,7 @@ Order the steps so that the project still builds and passes its tests after each
 
 You know what you meant, so you will read past the gaps. Use two subagents that haven't seen this conversation. Give them the path to the draft and the original request, but don't defend the plan or tell them what you're unsure about.
 
-- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without a step to update the spec?
+- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without listing it under "Spec changes"?
 - **Implementer**: work through the steps as if about to do them. Where would you have to guess or stop? Is a step missing, out of order, or impossible to verify? Does the result deliver the original request?
 
 Ask both for specific problems with evidence, and make clear that finding none is an acceptable answer. Otherwise reviewers invent some.
