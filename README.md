@@ -1,0 +1,110 @@
+# AI
+
+Skills and agents for AI coding tools. They cover planning, building, reviewing, auditing and debugging code, and they keep plans, specs and decisions in the repository, where people and agents can find them later.
+
+- [`skills`](skills): workflows that you start by asking for them. They aren't tied to one tool, though not every part works everywhere (see [Supported tools](#supported-tools)).
+- [`agents`](agents): subagents with a single role, for Claude Code only.
+
+## Skills
+
+| Skill                                                            | What it does                                                                                                                          | Example                             |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`create-plan`](skills/create-plan/SKILL.md)                     | Researches the code, settles open questions with you, and writes a reviewed implementation plan                                       | "Plan out the lockfile parser"      |
+| [`implement-plan`](skills/implement-plan/SKILL.md)               | Carries out a plan step by step, with your review before each commit, then reviews the whole result and replaces the plan with a spec | "Implement the lockfile plan"       |
+| [`create-or-update-spec`](skills/create-or-update-spec/SKILL.md) | Writes down how a system is meant to work, from a plan or by working it out with you                                                  | "Write a spec for the cache"        |
+| [`create-adr`](skills/create-adr/SKILL.md)                       | Records a decision that binds several systems as an architecture decision record (ADR), and handles accepting or replacing it         | "Make this a rule for every plugin" |
+| [`audit-rust`](skills/audit-rust/SKILL.md)                       | Finds and proves problems in a diff, branch, package or system, then fixes the ones you pick                                          | "Audit `crates/foo`"                |
+| [`review-pr`](skills/review-pr/SKILL.md)                         | Reviews a GitHub pull request in a temporary checkout, and offers to post the findings                                                | "Look at PR 123"                    |
+| [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub issue is correct, then offers to fix it or drafts a reply                                                  | "Is issue 42 a real bug?"           |
+| [`usage-report`](skills/usage-report/SKILL.md)                   | Shows the tokens used by a session or skill, by subagent and model                                                                    | "Where did the tokens go?"          |
+
+The skills stop for your approval at the points that matter. They don't push or open pull requests unless you ask, and they post to GitHub only after a clear yes.
+
+### How they fit together
+
+```mermaid
+flowchart LR
+    idea["Idea"] --> cp["create-plan"]
+    audit["audit-rust"] -->|"large fixes"| cp
+    issue["debug-issue"] -->|"large fixes, features"| cp
+    cp -->|"docs/plans"| ip["implement-plan"]
+    ip -->|"when it's built"| spec["create-or-update-spec"]
+    ip -->|"wider decisions"| adr["create-adr"]
+    spec -->|"docs/specs"| rules["Rules for later work"]
+    adr -->|"docs/adr"| rules
+```
+
+Each skill also works by itself, but `implement-plan` relies on `create-or-update-spec` for its last stage. All of them except `usage-report` finish by running `usage-report` if it's installed.
+
+### Files they write
+
+These go in the project you're working on, not in this repository.
+
+| Path                           | Contents                                            | How long it lasts                            |
+| ------------------------------ | --------------------------------------------------- | -------------------------------------------- |
+| `docs/plans/draft/<name>.md`   | Plans waiting for approval                          | Until approved                               |
+| `docs/plans/<name>.md`         | Approved plans, with finished steps marked `(Done)` | Until built, then a spec replaces it         |
+| `docs/specs/<system>.md`       | How a system is meant to work                       | As long as the system does                   |
+| `docs/adr/<number>-<title>.md` | Decisions that bind several systems                 | Permanent, though a newer one can replace it |
+| `docs/todo/<name>.md`          | Audits of a package, system or plan                 | Until nothing in it is open                  |
+
+If a project already keeps its ADRs or audits somewhere else, the skills follow that.
+
+## Agents
+
+| Agent                                    | Model             | Edits files | Use it to                                                                    |
+| ---------------------------------------- | ----------------- | ----------- | ---------------------------------------------------------------------------- |
+| [`explorer`](agents/explorer.md)         | `opus`, `high`    | No          | Explain how one area of the code works                                       |
+| [`implementer`](agents/implementer.md)   | `opus`, `high`    | Yes         | Build and test one well-defined task, without committing                     |
+| [`reviewer`](agents/reviewer.md)         | `opus`, `xhigh`   | No          | Find real problems in a change, existing code, a plan, a spec or a diagnosis |
+| [`fact-checker`](agents/fact-checker.md) | `sonnet`, `xhigh` | No          | Check a document's claims against the code                                   |
+
+Ask for one by name, such as "use the reviewer agent on my changes", or let Claude choose one from its description.
+
+The three that don't edit files have no editing tools, but they can still run shell commands. They're told not to change anything that way, though nothing blocks it.
+
+The skills don't depend on these agents. Each skill lists its own subagent roles and models.
+
+## Install
+
+Clone the repository, then run these from its root. They link the files instead of copying them, so pulling updates what's already linked. Run them again when a skill or agent is added; "File exists" means it's already there.
+
+Skills for Claude Code, which OpenCode also reads:
+
+```bash
+mkdir -p ~/.claude/skills && ln -s "$PWD"/skills/* ~/.claude/skills/
+```
+
+Skills for Codex, which OpenCode also reads:
+
+```bash
+mkdir -p ~/.agents/skills && ln -s "$PWD"/skills/* ~/.agents/skills/
+```
+
+Agents for Claude Code:
+
+```bash
+mkdir -p ~/.claude/agents && ln -s "$PWD"/agents/*.md ~/.claude/agents/
+```
+
+Start a new session afterwards.
+
+### Requirements
+
+- Git
+- [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`
+- Python 3 for `usage-report`
+- A Rust toolchain for `audit-rust`. It uses [cargo-nextest](https://nexte.st) if it's installed.
+
+## Supported tools
+
+|                 | Claude Code       | Codex               | OpenCode and others |
+| --------------- | ----------------- | ------------------- | ------------------- |
+| Skills          | Yes               | Yes, not tested yet | Yes, not tested yet |
+| Subagent models | Set for each role | Set for each role   | Closest match       |
+| `usage-report`  | Yes               | No                  | No                  |
+| Agents          | Yes               | No                  | No                  |
+
+If a tool has no subagents, the skill does those roles itself and tells you that nothing was checked independently.
+
+In Rust projects, builds go in `$CARGO_TARGET_DIR` if it's set, to save disk space.
