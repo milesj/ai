@@ -17,7 +17,7 @@ Don't push or open a pull request unless asked.
 
 ## Subagents
 
-Use the column for the tool you're running in. If a model or effort level isn't available, use the session's own rather than stopping.
+Use the column for the agent you're running in. In any other, such as OpenCode, use the strongest model it offers. If you can't choose a model or effort level, use the session's own rather than stopping. If there are no subagents at all, do the roles yourself, and tell the user that nothing was checked independently.
 
 | Role | Claude Code | Codex |
 |---|---|---|
@@ -27,7 +27,9 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 
 Your job in this session is to brief them, check their work, and talk to the user. Leaving the code to subagents keeps this conversation short enough to last through a long plan.
 
-Put the project rules that apply to the task in every brief, along with the paths of the ADRs that do, because some subagents start without `CLAUDE.md` or `AGENTS.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
+Put the project rules that apply to the task in every brief, along with the paths of the ADRs that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
+
+In Rust projects, tell them to respect `$CARGO_TARGET_DIR`. If it's set, or the project's rules name a target folder, they should build there instead of in one of their own, because a second one takes up a lot of disk space. The exception is when builds conflict badly, such as WASM plugins from two versions overwriting each other. In that case, delete the extra folder afterwards.
 
 Below, "step" always means a step in the plan, and "section" means a part of this skill.
 
@@ -37,7 +39,7 @@ Below, "step" always means a step in the plan, and "section" means a part of thi
 
 **Check that it's approved.** If the status line says it's awaiting approval, ask whether the user approves it as it stands. If they do, move it to `docs/plans` and continue. If it hasn't been reviewed or has open questions that affect the work, recommend finishing it with `create-plan` first, but let the user decide.
 
-**Read what it relies on:** the whole plan, the project's own rules (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`), and the specs and ADRs it links to. If the project keeps ADRs, also look for accepted ones that cover these files but aren't in the plan, since they may be newer than it. Accepted ADRs are binding: if the plan breaks one, settle that with the user before starting.
+**Read what it relies on:** the whole plan, the project's own rules (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`), and the specs and ADRs it links to. If the project keeps ADRs, also look for accepted ones that cover these files but aren't in the plan, since they may be newer than it. Accepted ADRs are binding: if the plan breaks one, settle that with the user before starting.
 
 **Check that it still fits the code.** The status line names the commit the plan was based on. Look at what has changed since in the files it covers (`git diff --stat <commit> -- <files>`). If a change breaks one of its assumptions, tell the user what no longer holds and agree on a correction to the plan before starting. An implementer that finds the mismatch halfway through will improvise.
 
@@ -53,7 +55,7 @@ Below, "step" always means a step in the plan, and "section" means a part of thi
 
 When resuming, the status line says where to continue. Check it against `git log`, and look for uncommitted work from a step that was interrupted. If every step is done, go to section 3 and continue from the plan's review log, if it has one.
 
-If plan mode is active, ask the user to leave it, since nothing can be edited until they do.
+If plan mode or another read-only mode is active, ask the user to leave it, since nothing can be edited until they do.
 
 ## 2. Implement each step
 

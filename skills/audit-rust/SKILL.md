@@ -13,7 +13,7 @@ Nothing in the code changes until the user has seen the report and picked what t
 
 ## Subagents
 
-Use the column for the tool you're running in. If a model or effort level isn't available, use the session's own rather than stopping.
+Use the column for the agent you're running in. In any other, such as OpenCode, use the strongest model it offers. If you can't choose a model or effort level, use the session's own rather than stopping. If there are no subagents at all, do the roles yourself, and tell the user that nothing was checked independently.
 
 | Role | Claude Code | Codex |
 |---|---|---|
@@ -22,7 +22,7 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 | Verifier (section 4) | `opus`, `xhigh` | latest Sol, `xhigh` |
 | Fixer (section 6) | `opus`, `high` | latest Sol, `high` |
 
-Put the project rules that apply in every brief, along with the paths of the specs and ADRs that do, because some subagents start without `CLAUDE.md` or `AGENTS.md`. All but the fixer are read-only: they may run code in a temporary directory, but they change nothing in the repository. Fixers edit files, but never commit.
+Put the project rules that apply in every brief, along with the paths of the specs and ADRs that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. All but the fixer are read-only: they may run code in a temporary directory, but they change nothing in the repository. Fixers edit files, but never commit.
 
 Match the effort to the target. For a diff of a few files, do the audit yourself and skip the auditors.
 
@@ -54,7 +54,7 @@ Tell the user the target in a line or two: what's in, what's out, and how much c
 
 **Read the project's own rules** before judging anything, because a deliberate choice isn't a finding:
 
-- `CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`, at the root and next to the code
+- `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`, at the root and next to the code
 - `clippy.toml`, `[workspace.lints]`, `rust-toolchain.toml`, and the crate's features and MSRV
 - specs in `docs/specs` that cover the code, and accepted ADRs in `docs/adr` whose `applies-to` matches it
 - plans in `docs/plans` that are about to change it
@@ -69,6 +69,16 @@ cargo nextest run -p <crate> --no-fail-fast
 ```
 
 Use `cargo test` if nextest isn't installed. Doc tests always need `cargo test --doc`. If the crate has features, also check it without the default ones and with each one that the target uses, since code behind a feature often stops compiling unnoticed.
+
+**Respect `$CARGO_TARGET_DIR`.** If it's set, or the project's rules name a target folder, build there, even from a temporary checkout, because a second one takes up a lot of disk space.
+
+Two checkouts of one project can get mixed up in a shared folder. Cargo goes by timestamps, so it may take one checkout's build as up to date for the other, and silently run the wrong code. To prevent that, run this in the checkout you're about to build each time you switch, and once more when you're done, so that the user's next build is really theirs:
+
+```bash
+cargo clean --workspace
+```
+
+It removes the project's own crates and keeps the compiled dependencies. It covers only debug builds for this machine, so repeat it with the flags you built with, such as `--release` or `--target wasm32-wasip1`, and in each workspace you built. Use a separate folder only if the builds still conflict badly, such as WASM plugins from two versions overwriting each other while both are needed, and delete it afterwards.
 
 Where they're installed and fit the target, also use `cargo shear` for unused dependencies, `cargo deny` or `cargo audit` for advisories, `cargo semver-checks` for a published library's API, `cargo llvm-cov` to see what tests never reach, and `cargo miri` for `unsafe`. Don't install tools or toolchains. If one would have helped, say so in the report.
 
@@ -113,7 +123,7 @@ Reproduce every bug and security problem you can, as well as any performance cla
 
 - Make a small crate in a temporary directory with a `path` dependency on the crate, and copy the workspace's `Cargo.lock` next to it so that versions match.
 - `rust-toolchain.toml` doesn't apply there, so name the version yourself: `cargo +<version> run`.
-- Set `CARGO_TARGET_DIR` inside that directory. A shared one could leave stale builds behind for the user.
+- Build in the usual target folder, as section 2 explains.
 - For a command line tool, point `HOME` and its own data directories at the temporary directory. It could otherwise change the user's real files.
 - For private code, make a copy of the workspace there and add the test to the copy.
 
@@ -218,6 +228,6 @@ Once nothing in a report is open, offer to delete it. Declined findings go with 
 
 ## 7. Finish
 
-Remove the temporary crates, copies and worktrees.
+If you built from a temporary crate, copy or worktree, clean the shared target folder as section 2 explains. Then remove them.
 
 If the `usage-report` skill is available, run it for `audit-rust` and show its table in the chat, not in the report.

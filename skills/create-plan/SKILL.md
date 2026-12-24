@@ -7,7 +7,7 @@ description: Research a codebase and write an implementation plan to docs/plans,
 
 Turn a request into an implementation plan that someone else could carry out without asking what you meant.
 
-The reader is a fresh Claude session, or a developer, who has the repository but none of this conversation. Anything you learned or agreed that isn't in the file is lost to them. The user also has to read it and judge whether it's right, so it should be complete without being long.
+The reader is an agent in a new session, or a developer, who has the repository but none of this conversation. Anything you learned or agreed that isn't in the file is lost to them. The user also has to read it and judge whether it's right, so it should be complete without being long.
 
 - Drafts: `docs/plans/draft/<name>.md`
 - Final plans: `docs/plans/<name>.md`
@@ -26,7 +26,7 @@ If the work is too large for the user to review in one sitting, propose splittin
 
 ## Subagents
 
-Use the column for the tool you're running in. If a model or effort level isn't available, use the session's own rather than stopping.
+Use the column for the agent you're running in. In any other, such as OpenCode, pick the closest match from the models it offers: its strongest where the table says `opus`, and a cheaper but capable one where it says `sonnet`. If you can't choose a model or effort level, use the session's own rather than stopping. If there are no subagents at all, do the roles yourself, and tell the user that nothing was checked independently.
 
 | Role | Claude Code | Codex |
 |---|---|---|
@@ -38,7 +38,7 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 Put two things in every brief:
 
 - **It's read-only.** The subagent reports back and doesn't edit files, commit, or start on the work, even if it finds something that's easy to fix.
-- **The project rules that apply to its task**, from step 1. Some subagents start without `CLAUDE.md` or `AGENTS.md`, so they won't know them otherwise.
+- **The project rules that apply to its task**, from step 1. Some subagents start without the project's `AGENTS.md` or `CLAUDE.md`, so they won't know them otherwise.
 
 ## 1. Frame the task
 
@@ -46,7 +46,7 @@ The argument is either a description of the work or a path to an existing draft.
 
 Restate the goal to yourself: what should be true afterwards, and what is out of scope. If the request could mean two substantially different things, ask now, since researching the wrong one wastes everything that follows.
 
-Read the project's own rules: `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`, at the root and in the directories this work touches. The plan has to follow them.
+Read the project's own rules, at the root and in the directories this work touches: `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`. The plan has to follow them.
 
 Look in `docs/plans` and `docs/plans/draft` for a plan covering the same work. If there is one, update it instead of writing a second one that contradicts it. If it's related but different, read it for decisions that also apply here.
 
@@ -54,7 +54,7 @@ Then list `docs/specs`, if it exists, and read every spec for a system this work
 
 If the project keeps ADRs, read every accepted one that covers what this work touches, going by the `applies-to` paths in the file or by the index in `AGENTS.md`. Accepted ADRs are binding, so the plan has to follow them. Proposed ones aren't, but tell the user if one would change the plan once it's accepted.
 
-**If plan mode is active**, it only allows edits to its own plan file. Do the research and questions as normal, write the draft to that file, review it there, and present it for approval. Once approved, save it to `docs/plans/<name>.md` and stop, even though approval normally means starting work.
+**If plan mode is active**, or a planning agent that can't edit the project, you can write at most to its own plan file. Do the research and questions as normal, write the draft to that file, review it there, and present it for approval. If there is no such file, do the same with the draft in the chat. Once approved, and as soon as you can edit files, save it to `docs/plans/<name>.md` and stop, even though approval normally means starting work.
 
 ## 2. Explore the current implementation
 

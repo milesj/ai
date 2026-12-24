@@ -17,11 +17,11 @@ Only write specs here. Don't change the code, even to fix something that breaks 
 
 **If another skill is running this one**, such as `implement-plan`, do sections 1 to 4, then hand back the spec, the summary of rule changes from section 5, and anything unresolved. That skill handles approval, the commit and the usage report, so that the user isn't asked twice.
 
-If plan mode is active, ask the user to leave it before writing the spec, since nothing can be edited until they do.
+If plan mode or another read-only mode is active, ask the user to leave it before writing the spec, since nothing can be edited until they do.
 
 ## Subagents
 
-Use the column for the tool you're running in. If a model or effort level isn't available, use the session's own rather than stopping.
+Use the column for the agent you're running in. In any other, such as OpenCode, pick the closest match from the models it offers: its strongest where the table says `opus`, and a cheaper but capable one where it says `sonnet`. If you can't choose a model or effort level, use the session's own rather than stopping. If there are no subagents at all, do the roles yourself, and tell the user that nothing was checked independently.
 
 | Role | Claude Code | Codex |
 |---|---|---|
@@ -29,7 +29,7 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 | Fact checker (section 4) | `sonnet`, `xhigh` | latest Terra, `xhigh` |
 | Implementer (section 4) | `opus`, `xhigh` | latest Sol, `xhigh` |
 
-They are all read-only: they report back and change nothing. Put the project rules that apply in every brief, because some subagents start without `CLAUDE.md` or `AGENTS.md`.
+They are all read-only: they report back and change nothing. Put the project rules that apply in every brief, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`.
 
 Match the effort to the task. Correcting one rule needs a look at the code and a fact checker, not a team of explorers.
 
@@ -40,7 +40,7 @@ The argument is a system, a spec, a plan, or a description of something new. If 
 - **Specs.** List `docs/specs` and read any that cover the system or border on it. If one covers it, update that one. Two specs for the same system will end up contradicting each other.
 - **Plans.** Look in `docs/plans` and its `draft` folder for a plan about this system, not one that only mentions it. If you find one the user didn't name, say that you're using it.
 - **ADRs.** If the project keeps them, read every accepted one whose `applies-to` covers this system. They're binding, so the spec can't contradict them.
-- **Project rules**: `CLAUDE.md`, `AGENTS.md` and `CONTRIBUTING.md`.
+- **Project rules**: `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`.
 
 **Settle what the spec covers.** Name it after the system, not the work: `config-formats.md`, not `support-json-ld-configs.md`. Follow the naming style of the specs already there. A good boundary is something that can change without its neighbours changing. If the request covers several such systems, suggest a spec for each and ask which to start with. If a plan changes several, cover them all.
 
@@ -154,6 +154,6 @@ Give the user a link to the spec and a short summary:
 
 Make the changes they ask for until they approve it.
 
-A spec only guides work if whoever writes the code knows it exists. If the project's `CLAUDE.md` or `AGENTS.md` doesn't mention `docs/specs`, offer to add a line saying to read every spec whose `applies-to` matches a file before changing it, and to raise it with the user when a change would break one of its rules.
+A spec only guides work if whoever writes the code knows it exists. If the project's instructions for agents don't mention `docs/specs`, offer to add a line to `AGENTS.md`, or to `CLAUDE.md` if the project has only that, saying to read every spec whose `applies-to` matches a file before changing it, and to raise it with the user when a change would break one of its rules.
 
 If the `usage-report` skill is available, run it for `create-or-update-spec` and show its table. Keep it out of the spec.

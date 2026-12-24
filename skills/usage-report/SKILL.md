@@ -1,6 +1,6 @@
 ---
 name: usage-report
-description: Show how many tokens the current Claude Code session or a skill run used, broken down by main session, subagent, model and effort. Use when the user asks what a skill, subagent or session cost in tokens, which model or subagent used the most, or where the tokens went, and when another skill asks for a usage report as its last step. Not for account limits, billing or plan usage, or for the cost of calling the Claude API from code.
+description: Show how many tokens the current session or a skill run used, broken down by main session, subagent, model and effort. Reads Claude Code's logs, so other agents aren't supported yet. Use when the user asks what a skill, subagent or session cost in tokens, which model or subagent used the most, or where the tokens went, and when another skill asks for a usage report as its last step. Not for account limits, billing or plan usage, or for the cost of calling the Claude API from code.
 ---
 
 # Usage report
@@ -25,4 +25,4 @@ The totals are slightly low. Claude Code makes some calls of its own that it doe
 
 The report gives tokens, not money. If the user wants the cost, look up current prices instead of recalling them.
 
-If the script says the report is unavailable, pass that on in one line and carry on. It reads Claude Code's logs only, so in Codex say that it isn't supported yet. Never estimate the numbers.
+The script reads Claude Code's logs only. In Codex, OpenCode or any other agent, don't run it: say in one line that the report isn't supported there yet, mention the agent's own usage command if it has one, and carry on. Do the same if the script says the report is unavailable. Never estimate the numbers.

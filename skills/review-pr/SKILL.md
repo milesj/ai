@@ -24,7 +24,7 @@ It checks the PR out in a temporary directory, leaving the user's branch and wor
 
 ## 2. Understand the change
 
-Read the metadata first: description, linked issues, CI status, and what other reviewers have already said. Work out what the PR is meant to do, because many of the worst bugs are code that works but does the wrong thing. Read the project's own guidance too (`CLAUDE.md`, `AGENTS.md`, `CONTRIBUTING.md`) as it stands at `merge_base`.
+Read the metadata first: description, linked issues, CI status, and what other reviewers have already said. Work out what the PR is meant to do, because many of the worst bugs are code that works but does the wrong thing. Read the project's own guidance too (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`) as it stands at `merge_base`.
 
 Then read the diff. Skim lockfiles, snapshots and generated output, but check that they match the source change that supposedly produced them. If the diff does much more than the description says, that is a finding in itself.
 
@@ -74,7 +74,19 @@ Running a PR executes its author's code on the user's machine, with the user's c
 
 Work inside `checkout`. Use the commands the project's CI uses, scoped to the affected packages: install with the lockfile frozen, then run the tests, type checks and linters. Skip anything that publishes, deploys, or touches shared services.
 
-Keep side effects inside `dir`, because the user asked for a review, not for changes to their machine. Version pins (`rust-toolchain.toml`, `.nvmrc`, `packageManager`) can silently install a new toolchain, so check first whether the pinned version is present. If it isn't, override the pin with one that is, and mention that in the report. Point shared build caches at `dir` too, for example with `CARGO_TARGET_DIR`. If the project won't build here after a reasonable attempt, note it and move on, since the review matters more than the toolchain.
+Keep side effects inside `dir`, because the user asked for a review, not for changes to their machine. Version pins (`rust-toolchain.toml`, `.nvmrc`, `packageManager`) can silently install a new toolchain, so check first whether the pinned version is present. If it isn't, override the pin with one that is, and mention that in the report. Point other shared build caches at `dir`, except for Cargo's target folder, which is covered below. If the project won't build here after a reasonable attempt, note it and move on, since the review matters more than the toolchain.
+
+For Rust projects:
+
+**Respect `$CARGO_TARGET_DIR`.** If it's set, or the project's rules name a target folder, build there, even from a temporary checkout, because a second one takes up a lot of disk space.
+
+Two checkouts of one project can get mixed up in a shared folder. Cargo goes by timestamps, so it may take one checkout's build as up to date for the other, and silently run the wrong code. To prevent that, run this in the checkout you're about to build each time you switch, and once more when you're done, so that the user's next build is really theirs:
+
+```bash
+cargo clean --workspace
+```
+
+It removes the project's own crates and keeps the compiled dependencies. It covers only debug builds for this machine, so repeat it with the flags you built with, such as `--release` or `--target wasm32-wasip1`, and in each workspace you built. Use a separate folder only if the builds still conflict badly, such as WASM plugins from two versions overwriting each other while both are needed, and delete it afterwards.
 
 The best use of a working checkout is testing your own suspicions. For each likely bug, write a throwaway test or script that triggers it, and keep it in `dir`, outside `checkout`.
 
@@ -84,7 +96,7 @@ Compare against the old code before blaming the PR for a failure. Running the sa
 mkdir <dir>/base && git -C <checkout> archive <merge_base> | tar -x -C <dir>/base
 ```
 
-Give each version its own build directory, or a cached build of one may be used for the other.
+Outside Rust, give each version its own build directory, or a cached build of one may be used for the other. In Rust, clean between the two as above.
 
 ## 5. Verify
 
@@ -94,7 +106,7 @@ Drop anything other reviewers have already raised, unless it was dismissed and y
 
 ## 6. Report
 
-Collect the line numbers you need, then remove the checkout and everything else in `dir`:
+Collect the line numbers you need. If you built Rust code in a shared target folder, clean it as section 4 explains while the checkout still exists, because the user could otherwise end up running the PR's code. Then remove the checkout and everything else in `dir`:
 
 ```bash
 <skill-dir>/scripts/cleanup.sh <dir>

@@ -160,7 +160,7 @@ A finding here has to name the cost: what is hard to change, what has already go
 - Specs and ADRs that the code contradicts. Say which one looks wrong.
 - Public items whose errors, panics or safety conditions a caller needs to know and can't see
 - Changelog entries missing for changes users will notice, if the project keeps one
-- Rules in `AGENTS.md` or `CLAUDE.md` that are out of date, since agents will follow them
+- Rules in `AGENTS.md`, `CLAUDE.md` or similar files that are out of date, since agents will follow them
 
 ## G. Gaps
 

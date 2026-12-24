@@ -15,11 +15,11 @@ Only write ADRs and their index here. Don't change the code to follow a new rule
 
 **If another skill is running this one**, such as `implement-plan`, stop once the user is happy with the draft, and leave the commit and the usage report to that skill.
 
-If plan mode is active, ask the user to leave it before writing, since nothing can be edited until they do.
+If plan mode or another read-only mode is active, ask the user to leave it before writing, since nothing can be edited until they do.
 
 ## Subagents
 
-Use the column for the tool you're running in. If a model or effort level isn't available, use the session's own rather than stopping.
+Use the column for the agent you're running in. In any other, such as OpenCode, pick the closest match from the models it offers: its strongest where the table says `opus`, and a cheaper but capable one where it says `sonnet`. If you can't choose a model or effort level, use the session's own rather than stopping. If there are no subagents at all, do the roles yourself, and tell the user that nothing was checked independently.
 
 | Role | Claude Code | Codex |
 |---|---|---|
@@ -27,17 +27,17 @@ Use the column for the tool you're running in. If a model or effort level isn't 
 | Compliance checker (section 5) | `sonnet`, `xhigh` | latest Terra, `xhigh` |
 | Implementer (section 5) | `opus`, `xhigh` | latest Sol, `xhigh` |
 
-They are all read-only: they report back and change nothing. Put the project rules that apply in every brief, because some subagents start without `CLAUDE.md` or `AGENTS.md`.
+They are all read-only: they report back and change nothing. Put the project rules that apply in every brief, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`.
 
 Match the effort to the task. Clarifying the wording of a draft needs none of them.
 
 ## 1. Learn how this project does it
 
-Look for existing ADRs in `docs/adr`, and in other common places such as `docs/adrs`, `docs/decisions`, `doc/adr`, or wherever `CLAUDE.md`, `AGENTS.md` or `CONTRIBUTING.md` point. The first ADR often describes the process itself.
+Look for existing ADRs in `docs/adr`, and in other common places such as `docs/adrs`, `docs/decisions`, `doc/adr`, or wherever `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` point. The first ADR often describes the process itself.
 
 If there are some, follow the project's own process, format, numbering, statuses and location, even where they differ from this skill. Read every accepted ADR that covers the same paths or topic, and the titles of the rest.
 
-If there are none, say so and offer to set them up: copy [the starter](assets/0001-record-architecture-decisions.md) to `docs/adr`, adapt it to the project, and add this to `AGENTS.md` or `CLAUDE.md`, because agents only follow rules they can find:
+If there are none, say so and offer to set them up: copy [the starter](assets/0001-record-architecture-decisions.md) to `docs/adr`, adapt it to the project, and add this to `AGENTS.md`, or to `CLAUDE.md` if the project has only that, because agents only follow rules they can find:
 
 ```markdown
 ## Architecture decisions
