@@ -53,7 +53,7 @@ Below, "step" always means a step in the plan, and "section" means a part of thi
 
 **Run the tests before changing anything**, along with the type checks and linters, so that problems that were already there don't get blamed on a step. If something fails, tell the user and ask whether to fix it first. If they'd rather go on, list the failures in the plan under the status line as `**Known failures:**`, so that a later session knows about them too.
 
-When resuming, the status line says where to continue. Check it against `git log`, and look for uncommitted work from a step that was interrupted. If every step is done, go to section 3 and continue from the plan's review log, if it has one.
+When resuming, continue with the first step whose heading isn't marked `(Done)` or `(Skipped)`. Check the marks against the status line and `git log`, and look for uncommitted work from a step that was interrupted. If every step is marked, go to section 3 and continue from the plan's review log, if it has one.
 
 If plan mode or another read-only mode is active, ask the user to leave it, since nothing can be edited until they do.
 
@@ -90,13 +90,19 @@ If they reject the step altogether, undo it before trying anything else:
 - If a file also has changes the user made, take out only the step's edits by hand.
 - Undo any corrections to the plan that came from this step.
 
-Then ask whether to try a different approach, change the plan, or skip the step, and check what depends on it before skipping.
+Then ask whether to try a different approach, change the plan, or skip the step, and check what depends on it before skipping. Mark a skipped step by adding `(Skipped)` to its heading in the plan, so that a later session doesn't pick it up again.
 
 **Test it.** Run the step's **Verify** check, then the tests, type checks and linters that cover the code it touched. If the step can't be tested until later ones are done, skip this and note what is still untested, so that the step that completes it tests both.
 
 Fix whatever fails. If the fix goes beyond what the user approved, such as a different approach or a change in behaviour, show it to them before committing. Don't commit a step with a failing test, other than the known failures, and don't weaken a test to make it pass.
 
-**Commit it.** Update the plan's status line and, if the step departed from the plan, its "Decisions" section, because the spec will be written from it. Then commit the step's files by name, along with the plan if it's tracked in git, including its move out of `draft` if you just approved it. Follow the style of the project's recent commit messages, and describe the change itself, not its step number, since the plan won't exist later.
+**Mark it as done and commit it.** Add `(Done)` to the end of the step's heading in the plan, and update the count in the status line:
+
+```markdown
+### 2. Parse the lockfile (Done)
+```
+
+If the step departed from the plan, update its "Decisions" section too, because the spec will be written from it. Then commit the step's files by name, along with the plan if it's tracked in git, including its move out of `draft` if you just approved it. Follow the style of the project's recent commit messages, and describe the change itself, not its step number, since the plan won't exist later.
 
 Tell the user it's committed in one line, and go on to the next step.
 
