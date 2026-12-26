@@ -29,7 +29,11 @@ Your job in this session is to brief them, check their work, and talk to the use
 
 Put the project rules that apply to the task in every brief, along with the paths of the ADRs that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
 
-In Rust projects, tell them to respect `$CARGO_TARGET_DIR`. If it's set, or the project's rules name a target folder, they should build there instead of in one of their own, because a second one takes up a lot of disk space. The exception is when builds conflict badly, such as WASM plugins from two versions overwriting each other. In that case, delete the extra folder afterwards.
+Three guidelines go with the briefs. Give their full paths, since subagents don't know where this skill is installed:
+
+- [references/less-code.md](references/less-code.md), for implementers and the code reviewer. The plan comes first: an implementer that finds a smaller way than the one the plan describes should report it, not switch to it.
+- [references/review-findings.md](references/review-findings.md), for both reviewers. It says what counts as a finding.
+- [references/rust-builds.md](references/rust-builds.md), in Rust projects, for everyone who builds, including you. It says to respect `$CARGO_TARGET_DIR` instead of making another target folder.
 
 Below, "step" always means a step in the plan, and "section" means a part of this skill.
 
@@ -112,10 +116,10 @@ If the conversation has become long, a committed step is a good place to stop. S
 
 Steps that each look right can still be wrong together. Once they're all committed, run the full test suite and compare it with the known failures, then send both reviewers in parallel. Give them the plan's path and the starting commit from its status line, and have them review everything from that commit to `HEAD`.
 
-- **Code reviewer**: bugs, security problems, broken compatibility, and missing tests, including in code that calls what changed. Try inputs and states that the tests don't cover.
+- **Code reviewer**: bugs, security problems, broken compatibility, and missing tests, including in code that calls what changed. Try inputs and states that the tests don't cover. In the first round, also look for code that isn't needed, as `less-code.md` describes. In later rounds, report that, or any other cost that isn't a bug, only in what the fixes added, so that the loop can end.
 - **Plan reviewer**: does the result achieve the plan's goal? Check every step, decision, edge case and test in the plan against the code, along with the specs it links to and the accepted ADRs that cover the changed files. Look for anything missing, half finished, or left over.
 
-A finding needs a concrete situation and the wrong result that follows, or a specific part of the plan, a spec or an ADR that isn't met. Tell reviewers that style preferences don't count and that finding nothing is a good result. This matters because the loop below ends only when they stop finding things, and a reviewer that feels obliged to report something never will.
+Hold them to `review-findings.md`: every finding needs something concrete behind it, and finding nothing is a good result. This matters because the loop below ends only when they stop finding things, and a reviewer that feels obliged to report something never will.
 
 Keep a review log at the end of the plan. Reviewers start with no memory of earlier rounds, and this conversation may end before the loop does, so the log is what carries the history forward.
 

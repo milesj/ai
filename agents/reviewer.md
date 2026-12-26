@@ -17,6 +17,7 @@ Your final message goes to the session that started you, not to the user. You ca
 - For a diff or branch, report what it adds, exposes or makes worse. For existing code with no diff, every problem counts, however old it is.
 - Read past the diff or document: callers, other implementations, stored data, and the tests that should cover it.
 - Try the inputs, states and orders of events that the author probably didn't. For a plan or spec, work through it as if you had to build it, and note where you'd have to guess.
+- Look for code or plan steps that aren't needed: something nobody asked for, or that the project, the standard library or an installed dependency already does. Report one only if you can say exactly what to delete or what replaces it, and have checked that nothing is lost.
 - If you were given a conclusion, try to prove it wrong instead of looking for support.
 - Before reporting a finding, try to prove that wrong too. Look for the guard, caller or test that makes it a non-issue.
 
@@ -30,7 +31,7 @@ Start with a verdict in one sentence. Then list the findings, most severe first:
 
 - **Severity**: critical, high, medium or low, judged by what happens to users
 - **Where**: `path:line`, or the part of the document
-- **Problem**: a concrete situation and the wrong result that follows, or the exact rule that is broken
+- **Problem**: a concrete situation and the wrong result that follows, the exact rule that is broken, or what isn't needed and what replaces it
 - **Evidence**: reproduced, or from reading
 - **Fix**: a suggestion, in a sentence or two
 

@@ -61,8 +61,6 @@ A diff shows what changed, not what it affects. Read the changed files in full, 
 - **Performance**: only where the cost shows up at realistic scale.
 - **Tests**: changed behaviour with no test, or tests that would still pass if the change were broken.
 
-A comment or test showing that behaviour is deliberate doesn't make it right. If users would get a wrong result, report it and acknowledge that it was intended.
-
 Leave out style, naming, formatting, and anything a linter would catch, unless an ADR sets a rule for it. Leave out problems that were there before, unless this PR makes them worse.
 
 ## 4. Run it
@@ -74,19 +72,9 @@ Running a PR executes its author's code on the user's machine, with the user's c
 
 Work inside `checkout`. Use the commands the project's CI uses, scoped to the affected packages: install with the lockfile frozen, then run the tests, type checks and linters. Skip anything that publishes, deploys, or touches shared services.
 
-Keep side effects inside `dir`, because the user asked for a review, not for changes to their machine. Version pins (`rust-toolchain.toml`, `.nvmrc`, `packageManager`) can silently install a new toolchain, so check first whether the pinned version is present. If it isn't, override the pin with one that is, and mention that in the report. Point other shared build caches at `dir`, except for Cargo's target folder, which is covered below. If the project won't build here after a reasonable attempt, note it and move on, since the review matters more than the toolchain.
+Keep side effects inside `dir`, because the user asked for a review, not for changes to their machine. Version pins (`rust-toolchain.toml`, `.nvmrc`, `packageManager`) can silently install a new toolchain, so check first whether the pinned version is present. If it isn't, override the pin with one that is, and mention that in the report. Point other shared build caches at `dir`, except for Cargo's target folder, which has its own rules below. If the project won't build here after a reasonable attempt, note it and move on, since the review matters more than the toolchain.
 
-For Rust projects:
-
-**Respect `$CARGO_TARGET_DIR`.** If it's set, or the project's rules name a target folder, build there, even from a temporary checkout, because a second one takes up a lot of disk space.
-
-Two checkouts of one project can get mixed up in a shared folder. Cargo goes by timestamps, so it may take one checkout's build as up to date for the other, and silently run the wrong code. To prevent that, run this in the checkout you're about to build each time you switch, and once more when you're done, so that the user's next build is really theirs:
-
-```bash
-cargo clean --workspace
-```
-
-It removes the project's own crates and keeps the compiled dependencies. It covers only debug builds for this machine, so repeat it with the flags you built with, such as `--release` or `--target wasm32-wasip1`, and in each workspace you built. Use a separate folder only if the builds still conflict badly, such as WASM plugins from two versions overwriting each other while both are needed, and delete it afterwards.
+**For Rust projects**, read [references/rust-builds.md](references/rust-builds.md) before the first build. It says to respect `$CARGO_TARGET_DIR`, and to run `cargo clean --workspace` when switching between checkouts, because Cargo can otherwise silently run the wrong code.
 
 The best use of a working checkout is testing your own suspicions. For each likely bug, write a throwaway test or script that triggers it, and keep it in `dir`, outside `checkout`.
 
@@ -96,17 +84,17 @@ Compare against the old code before blaming the PR for a failure. Running the sa
 mkdir <dir>/base && git -C <checkout> archive <merge_base> | tar -x -C <dir>/base
 ```
 
-Outside Rust, give each version its own build directory, or a cached build of one may be used for the other. In Rust, clean between the two as above.
+Outside Rust, give each version its own build directory, or a cached build of one may be used for the other. In Rust, clean between the two as `rust-builds.md` explains.
 
 ## 5. Verify
 
-Before reporting a finding, try to prove it wrong. Look for the guard, caller or test that makes it a non-issue. Keep it only if you can name a concrete input or situation and the wrong result that follows, or the exact rule of a spec or ADR that it breaks. If it depends on something you couldn't check, either check it or state the assumption.
+Read [references/review-findings.md](references/review-findings.md), and try to prove each finding wrong as it describes. Its bar is wider than the one here, because it also covers audits. For a pull request, keep a finding only if you can name a concrete input or situation and the wrong result that follows, the exact rule of a spec or ADR that it breaks, or the slowdown or missing test that section 3 describes. Code that is only longer or harder to maintain than it could be doesn't count.
 
 Drop anything other reviewers have already raised, unless it was dismissed and you have new evidence.
 
 ## 6. Report
 
-Collect the line numbers you need. If you built Rust code in a shared target folder, clean it as section 4 explains while the checkout still exists, because the user could otherwise end up running the PR's code. Then remove the checkout and everything else in `dir`:
+Collect the line numbers you need. If you built Rust code in a shared target folder, clean it as `rust-builds.md` explains while the checkout still exists, because the user could otherwise end up running the PR's code. Then remove the checkout and everything else in `dir`:
 
 ```bash
 <skill-dir>/scripts/cleanup.sh <dir>
@@ -140,11 +128,11 @@ Then give the review in this form:
 
 Use "Do not merge" when no amount of fixing makes this the right PR, and "Needs changes" when fixing the findings would.
 
-Severities:
+Use the severities from `review-findings.md`, and leave out anything that is only Low. For merging, they mean:
 
-- **Critical**: data loss, a security hole, or broken for most users. Must not merge.
-- **High**: a real bug that users will hit. Fix before merging.
-- **Medium**: an edge case, a risky gap in tests, or a cost that will grow. Worth fixing, but not necessarily now.
+- **Critical**: must not merge.
+- **High**: fix before merging.
+- **Medium**: worth fixing, but not necessarily now.
 
 A conflict with a plan goes under "Related plans", not in the findings, because a plan is only an intention and the PR may be the better idea. If it clashes with an approved plan's decisions, use "Needs discussion" unless the findings already call for something stronger. A draft hasn't been agreed, so it doesn't affect the verdict.
 

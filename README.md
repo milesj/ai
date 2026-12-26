@@ -4,6 +4,7 @@ Skills and agents for AI coding tools. They cover planning, building, reviewing,
 
 - [`skills`](skills): workflows that you start by asking for them. They aren't tied to one tool, though not every part works everywhere (see [Supported tools](#supported-tools)).
 - [`agents`](agents): subagents with a single role, for Claude Code only.
+- [`guidelines`](guidelines): rules that several skills share.
 
 ## Skills
 
@@ -65,9 +66,27 @@ The three that don't edit files have no editing tools, but they can still run sh
 
 The skills don't depend on these agents. Each skill lists its own subagent roles and models.
 
+## Guidelines
+
+| Guideline                                          | What it covers                                                                                                                                  | Used by                                                      |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| [`less-code`](guidelines/less-code.md)             | Solving the whole problem with the least new code, and what never gets cut. Inspired by [Ponytail](https://github.com/DietrichGebert/ponytail). | `create-plan`, `implement-plan`, `debug-issue`, `audit-rust` |
+| [`rust-builds`](guidelines/rust-builds.md)         | Building in `$CARGO_TARGET_DIR` if it's set, to save disk space, without mixing up checkouts                                                    | `implement-plan`, `debug-issue`, `audit-rust`, `review-pr`   |
+| [`review-findings`](guidelines/review-findings.md) | What counts as a real finding, how to prove it, and how severe it is                                                                            | Every skill except `usage-report`                            |
+
+Each skill has a link to the guidelines it uses in its `references` folder, so there's one copy to edit. To use one in another skill:
+
+```bash
+ln -s ../../../guidelines/less-code.md skills/<skill>/references/less-code.md
+```
+
+Then say in its `SKILL.md` when to read it. An agent is a single file, so it can't use these links. The `implementer` and `reviewer` agents have a short version of `less-code` written in, and `reviewer` has its own version of `review-findings`. Update them too if those rules change.
+
+To apply `less-code` to ordinary sessions as well, point to it from your global `CLAUDE.md` or `AGENTS.md`.
+
 ## Install
 
-Clone the repository, then run these from its root. They link the files instead of copying them, so pulling updates what's already linked. Run them again when a skill or agent is added; "File exists" means it's already there.
+Clone the repository, then run these from its root. They link the files instead of copying them, so pulling updates what's already linked. Run them again when a skill or agent is added; "File exists" means it's already there. If you copy a skill instead, use `cp -RL`, or its links to the guidelines will break.
 
 Skills for Claude Code, which OpenCode also reads:
 
@@ -106,5 +125,3 @@ Start a new session afterwards.
 | Agents          | Yes               | No                  | No                  |
 
 If a tool has no subagents, the skill does those roles itself and tells you that nothing was checked independently.
-
-In Rust projects, builds go in `$CARGO_TARGET_DIR` if it's set, to save disk space.

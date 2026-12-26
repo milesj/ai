@@ -127,7 +127,7 @@ You know what you meant, so you will read past the gaps. Use subagents that have
 - **Compliance checker**: compare the code under `applies-to` with every rule. List each place that breaks one and isn't under Exceptions, with its file and the rule. Is every statement under Context true? Split a large codebase between several.
 - **Implementer**: imagine changing code that this covers, with the ADR as the only guide. Which rules could be read two ways? Which can't be followed somewhere, or would block a reasonable change? Do any of them conflict with another ADR or a spec?
 
-Ask for specific problems with evidence, and make clear that finding none is an acceptable answer. Check each finding before acting on it.
+Give them all the full path of [references/review-findings.md](references/review-findings.md). It says what counts as a finding, and that finding nothing is a good result. Check each finding before acting on it.
 
 Every place that breaks a rule has to end up as code to fix, an exception with a reason, or a sign that the rule is wrong. Suggest which, and let the user decide.
 

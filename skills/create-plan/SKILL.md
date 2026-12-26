@@ -83,6 +83,8 @@ This comes after exploring because the edge cases that matter come from how the 
 
 Sort the results into requirements the plan must meet, cases it should handle, and things to leave out on purpose. Drop the ones that couldn't happen in practice.
 
+**Then choose the approach that needs the least new code.** Read [references/less-code.md](references/less-code.md), and take each part of the work through its options, using the helpers and patterns that step 2 found. This is where it has the most effect, because whoever carries out the plan will build what it says. If a much smaller version would do most of what the user wants, offer it as a question in step 4 instead of cutting the request yourself.
+
 ## 4. Settle the open questions
 
 Subagents can't ask the user anything, so gather their open questions along with your own and ask from this session.
@@ -166,9 +168,9 @@ Order the steps so that the project still builds and passes its tests after each
 You know what you meant, so you will read past the gaps. Use two subagents that haven't seen this conversation. Give them the path to the draft and the original request, but don't defend the plan or tell them what you're unsure about.
 
 - **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without listing it under "Spec changes"? Does any step break a rule of an accepted ADR?
-- **Implementer**: work through the steps as if about to do them. Where would you have to guess or stop? Is a step missing, out of order, or impossible to verify? Does the result deliver the original request?
+- **Implementer**: work through the steps as if about to do them. Where would you have to guess or stop? Is a step missing, out of order, or impossible to verify? Does the result deliver the original request? Could a step be dropped, or use something that already exists? Give it the full path of `references/less-code.md` for that last question.
 
-Ask both for specific problems with evidence, and make clear that finding none is an acceptable answer. Otherwise reviewers invent some.
+Give both of them the full path of [references/review-findings.md](references/review-findings.md). It says what counts as a finding, and that finding nothing is a good result, because reviewers otherwise invent some.
 
 Check each finding against the code before acting on it, then fix the draft. If one calls for a decision the user hasn't made, ask. If the fixes change the approach rather than the details, review once more. Then set the status to "Reviewed, awaiting approval".
 

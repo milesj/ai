@@ -74,17 +74,7 @@ Write your own smallest version of the reproduction instead of running the repor
 
 Keep the user's own setup out of it. Work in the temporary directory, and point `HOME` and the tool's own data directories there too, because the user may use this same tool every day. That also stops their config from causing or hiding the problem. Don't install toolchains or change global settings.
 
-For Rust projects:
-
-**Respect `$CARGO_TARGET_DIR`.** If it's set, or the project's rules name a target folder, build there, even from a temporary checkout, because a second one takes up a lot of disk space.
-
-Two checkouts of one project can get mixed up in a shared folder. Cargo goes by timestamps, so it may take one checkout's build as up to date for the other, and silently run the wrong code. To prevent that, run this in the checkout you're about to build each time you switch, and once more when you're done, so that the user's next build is really theirs:
-
-```bash
-cargo clean --workspace
-```
-
-It removes the project's own crates and keeps the compiled dependencies. It covers only debug builds for this machine, so repeat it with the flags you built with, such as `--release` or `--target wasm32-wasip1`, and in each workspace you built. Use a separate folder only if the builds still conflict badly, such as WASM plugins from two versions overwriting each other while both are needed, and delete it afterwards.
+**For Rust projects**, read [references/rust-builds.md](references/rust-builds.md) before the first build. It says to respect `$CARGO_TARGET_DIR`, and to run `cargo clean --workspace` when switching between checkouts, because Cargo can otherwise silently run the wrong code.
 
 If the project has a skill of its own for debugging what the issue is about, use it.
 
@@ -151,6 +141,8 @@ If only the code shows that something is intended, don't decide that yourself. T
 <Versions and platforms tested, what you couldn't test, and any workaround.>
 ```
 
+[references/review-findings.md](references/review-findings.md) defines the severities.
+
 For a feature request, replace the cause and reproduction with what exists today and what adding it would involve.
 
 If the issue describes a security problem, tell the user first, before anything else in the report. Its details are already public, so they may want to act quickly, and nothing you post should add to them.
@@ -199,10 +191,10 @@ Name the branch after the problem in the style of the project's other branches, 
 
 If the current directory isn't a clone of the repository, ask where the user wants it.
 
-**Make the fix.** Do it yourself if it's small, otherwise brief a fixer with the report and the chosen approach.
+**Make the fix.** Do it yourself if it's small, otherwise brief a fixer with the report, the chosen approach, and the full paths of [references/less-code.md](references/less-code.md) and, for Rust, `references/rust-builds.md`. Whoever makes the fix should read them first.
 
 1. Turn the reproduction into a test, and see it fail for the reason in the report.
-2. Make the smallest change that fixes the cause, along with the other affected places the user agreed to. Follow the project's rules and nearby code.
+2. Make the smallest change that fixes the cause, along with the other affected places the user agreed to. Check every caller of the code involved, and fix a shared cause once instead of patching the reported case. Follow the project's rules and nearby code.
 3. Run the test, then the project's tests, type checks and linters for what changed. Don't weaken a test to make it pass.
 4. Run the original reproduction again.
 5. Update the docs and changelog, if the project keeps them and users will notice the change.
@@ -211,7 +203,7 @@ If the cause turns out to be different, or the fix grows well beyond what the us
 
 Read the diff yourself, even if a fixer wrote it.
 
-**Have it reviewed** by a new subagent, unless it's trivial, such as a typo or a one-line change that the test fully covers. Whoever found the cause and wrote the fix shares the same blind spots. The reviewer is read-only. Give it the issue, the report and the diff, and ask:
+**Have it reviewed** by a new subagent, unless it's trivial, such as a typo or a one-line change that the test fully covers. Whoever found the cause and wrote the fix shares the same blind spots. The reviewer is read-only. Give it the issue, the report, the diff, and the full path of `references/review-findings.md`, and ask:
 
 - Does it fix the cause, or only the case in the issue?
 - Would the new test fail without the fix?
@@ -267,7 +259,7 @@ Share the link to the comment, and say whether the issue is now closed.
 
 ## 8. Finish
 
-If you built Rust code in a shared target folder from a temporary checkout or a new worktree, clean it as section 3 explains.
+If you built Rust code in a shared target folder from a temporary checkout or a new worktree, clean it as `references/rust-builds.md` explains, before removing the checkout.
 
 Remove the temporary directory and its worktree (`git worktree remove --force <temporary-dir>/repo`). Keep a worktree that holds a fix, and tell the user how to remove it once it's merged.
 

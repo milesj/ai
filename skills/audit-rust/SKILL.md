@@ -70,15 +70,7 @@ cargo nextest run -p <crate> --no-fail-fast
 
 Use `cargo test` if nextest isn't installed. Doc tests always need `cargo test --doc`. If the crate has features, also check it without the default ones and with each one that the target uses, since code behind a feature often stops compiling unnoticed.
 
-**Respect `$CARGO_TARGET_DIR`.** If it's set, or the project's rules name a target folder, build there, even from a temporary checkout, because a second one takes up a lot of disk space.
-
-Two checkouts of one project can get mixed up in a shared folder. Cargo goes by timestamps, so it may take one checkout's build as up to date for the other, and silently run the wrong code. To prevent that, run this in the checkout you're about to build each time you switch, and once more when you're done, so that the user's next build is really theirs:
-
-```bash
-cargo clean --workspace
-```
-
-It removes the project's own crates and keeps the compiled dependencies. It covers only debug builds for this machine, so repeat it with the flags you built with, such as `--release` or `--target wasm32-wasip1`, and in each workspace you built. Use a separate folder only if the builds still conflict badly, such as WASM plugins from two versions overwriting each other while both are needed, and delete it afterwards.
+**Read [references/rust-builds.md](references/rust-builds.md) before the first build.** It says to respect `$CARGO_TARGET_DIR`, and to run `cargo clean --workspace` when switching between checkouts, because Cargo can otherwise silently run the wrong code. Give its full path to every subagent that builds.
 
 Where they're installed and fit the target, also use `cargo shear` for unused dependencies, `cargo deny` or `cargo audit` for advisories, `cargo semver-checks` for a published library's API, `cargo llvm-cov` to see what tests never reach, and `cargo miri` for `unsafe`. Don't install tools or toolchains. If one would have helped, say so in the report.
 
@@ -104,45 +96,34 @@ If the user asked about one thing, such as performance, look only for that, but 
 
 Send auditors in parallel. Split a branch or package by category, for example B + S, P + L, and Q + C + T + D + G, leaving out L and G where they don't apply. Split a system by flow or by area instead, because its worst bugs are where the parts meet, and have each auditor cover all categories for its area. Two to four is usually right, and a large system may need more.
 
-Give each auditor its scope, the checklist's path and which sections to use, the project rules, and the tool results. If the `rust-skills` skill is installed, also give it the paths of the rule files that fit its sections. Ask for:
+Give each auditor its scope, the checklist's path and which sections to use, the full path of [references/review-findings.md](references/review-findings.md), the project rules, and the tool results. If the `rust-skills` skill is installed, also give it the paths of the rule files that fit its sections. Ask for:
 
 - the problem, with `path:line`, and the input or state that triggers it
 - what goes wrong as a result, or what the code costs as it is
 - how it knows: reproduced or read
 - what it checked and found to be fine, so that the report can say what was covered
 
-Tell them to follow the code out of the target, to its callers, to what it stores, and to the source of the dependencies it relies on, at the version in `Cargo.lock`. Tell them too that finding nothing is a good result. A broken guideline isn't a finding by itself: a `.clone()` in a cold path or an `.unwrap()` that can't fail costs nothing.
+Tell them to follow the code out of the target, to its callers, to what it stores, and to the source of the dependencies it relies on, at the version in `Cargo.lock`. Advice from the checklist or `rust-skills` that wasn't followed isn't a finding by itself: a `.clone()` in a cold path or an `.unwrap()` that can't fail costs nothing.
 
 While they work, read the most important files yourself. You'll be judging what comes back.
 
 ## 4. Prove or drop
 
-Merge duplicates, and combine findings that share a root cause. Then try to prove each one wrong: look for the guard, caller, type or test that makes it impossible.
+Merge duplicates, and combine findings that share a root cause. Then try to prove each one wrong, as [references/review-findings.md](references/review-findings.md) describes. That file also defines the evidence and severity labels used below.
 
 Reproduce every bug and security problem you can, as well as any performance claim that depends on a number. Write a throwaway test or program, and keep it outside the repository:
 
 - Make a small crate in a temporary directory with a `path` dependency on the crate, and copy the workspace's `Cargo.lock` next to it so that versions match.
 - `rust-toolchain.toml` doesn't apply there, so name the version yourself: `cargo +<version> run`.
-- Build in the usual target folder, as section 2 explains.
+- Build in the usual target folder, as `rust-builds.md` explains.
 - For a command line tool, point `HOME` and its own data directories at the temporary directory. It could otherwise change the user's real files.
 - For private code, make a copy of the workspace there and add the test to the copy.
 
-Give each finding the evidence it has:
+Label each finding with the evidence it has: Reproduced, Read or Untested.
 
-- **Reproduced**: you ran it and saw it happen, or measured it
-- **Read**: you followed the whole path, callers and guards included, but ran nothing
-- **Untested**: it depends on an OS, network, timing or data you couldn't exercise
+For anything Critical or High that isn't reproduced, send a verifier that sees only the claim and the code, and ask it to refute the claim, with the full path of `review-findings.md`. For a large report, have verifiers do the same for the Medium findings.
 
-For anything Critical or High that isn't reproduced, send a verifier that sees only the claim and the code, and ask it to refute the claim. For a large report, have verifiers do the same for the Medium findings.
-
-Then set severities. They come from what happens to the user of the code, not from the category:
-
-- **Critical**: data loss, a security hole that can be exploited, or broken for most users
-- **High**: a real bug that users will hit, or a cost they will notice
-- **Medium**: an edge case, a risky gap, or a structure that is already causing mistakes
-- **Low**: small and cheap to live with, but worth fixing when someone is there anyway
-
-If it's below Low, leave it out. Formatting and anything `clippy --fix` can handle go in one line, not in a finding each.
+Then set the severities. A structure that is already causing mistakes counts as Medium. Formatting and anything `clippy --fix` can handle go in one line, not in a finding each.
 
 ## 5. Report
 
@@ -213,7 +194,7 @@ If the audit isn't from this session, first check that each finding still holds,
 For the rest, work through them one at a time, or as a group where they share a cause, in the report's order. Use a new fixer for each if there are more than a few:
 
 1. **Write the test first** where the finding is about behaviour, and see it fail for the reason the report gives. If it passes, the finding is wrong: tell the user, and don't fix it.
-2. **Make the smallest change that fixes the cause.** Follow the project's rules and nearby code, and the `rust-skills` guidelines where they don't conflict. If you notice something else, add it to the report instead of fixing it too.
+2. **Make the smallest change that fixes the cause**, following [references/less-code.md](references/less-code.md), and give fixers its full path. Check every caller of the code involved, and fix a shared cause once. Follow the project's rules and nearby code, and the `rust-skills` guidelines where they don't conflict. If you notice something else, add it to the report instead of fixing it too.
 3. **Run the same tools as in section 2** on everything the change affects, including crates that depend on it. Don't weaken a test or add an `allow` to make them pass.
 4. **Read the diff yourself**, not just the fixer's report.
 5. **Update the report**, if it's a file: mark the finding **Fixed** or **Declined** in the table, with the reason if declined, and update the counts.
@@ -228,6 +209,6 @@ Once nothing in a report is open, offer to delete it. Declined findings go with 
 
 ## 7. Finish
 
-If you built from a temporary crate, copy or worktree, clean the shared target folder as section 2 explains. Then remove them.
+If you built from a temporary crate, copy or worktree, clean the shared target folder as `rust-builds.md` explains. Then remove them.
 
 If the `usage-report` skill is available, run it for `audit-rust` and show its table in the chat, not in the report.

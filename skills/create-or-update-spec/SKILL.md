@@ -142,7 +142,7 @@ You know what you meant, so you will read past the gaps. Use subagents that have
 - **Fact checker**: compare the spec with the code, and with the plan if there is one. Is every statement true, apart from those marked as not in the code yet? Does the flow chart match how the parts really connect? Does it contradict another spec or an accepted ADR? Is anything in the plan or its review log that will still matter later missing?
 - **Implementer**, for a new spec or a large change: imagine building or changing this system with the spec as the only guide. Where would you have to guess? Which rules are vague, contradict each other, or can't be checked? Which would block a harmless change?
 
-Ask for specific problems with evidence, and make clear that finding none is an acceptable answer. Check each finding before acting on it. If one shows that the code and the spec disagree, the user decides which is right, unless a plan already settles it.
+Give them the full path of [references/review-findings.md](references/review-findings.md). It says what counts as a finding, and that finding nothing is a good result. Check each finding before acting on it. If one shows that the code and the spec disagree, the user decides which is right, unless a plan already settles it.
 
 ## 5. Get approval
 
