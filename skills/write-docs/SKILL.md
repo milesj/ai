@@ -40,6 +40,8 @@ Check that the source exists and holds what the instructions describe. Note its 
 
 **Read the docs project's rules**: its style guide, `AGENTS.md`, `CLAUDE.md` or whatever else it uses to instruct agents, and `CONTRIBUTING.md`. For a new page, also read two or three finished ones of the same kind, for their structure, components and tone.
 
+**Read what the source project's `docs` folder says about the topic**, such as specs and ADRs. They explain what is intended and why, but check what they say against the code before you repeat it.
+
 ## 2. Choose the pages
 
 **If the user named the pages**, those are the ones to write, without asking for confirmation. If you notice that others are now wrong or missing, mention them at the end instead of editing them.

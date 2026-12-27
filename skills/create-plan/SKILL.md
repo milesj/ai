@@ -11,10 +11,8 @@ The reader is an agent in a new session, or a developer, who has the repository 
 
 - Drafts: `docs/plans/draft/<name>.md`
 - Final plans: `docs/plans/<name>.md`
-- Specs: `docs/specs/`, which describe how the project's systems are meant to work. Read these, but don't edit them here.
-- ADRs: usually `docs/adr/`, which record decisions that bind several systems. Read these too, but don't edit them here.
 
-All are relative to the repository root. `<name>` is a short kebab-case description of the work, such as `add-lockfile-parser`.
+Read the rest of `docs` too, but don't edit it here. Both paths are relative to the repository root. `<name>` is a short kebab-case description of the work, such as `add-lockfile-parser`.
 
 This skill produces a plan and nothing else. Don't implement it, and don't commit it unless asked.
 
@@ -48,11 +46,12 @@ Restate the goal to yourself: what should be true afterwards, and what is out of
 
 Read the project's own rules, at the root and in the directories this work touches: `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`. The plan has to follow them.
 
-Look in `docs/plans` and `docs/plans/draft` for a plan covering the same work. If there is one, update it instead of writing a second one that contradicts it. If it's related but different, read it for decisions that also apply here.
+Then read the project's `docs` folder. List it, and read everything that covers what this work touches, including systems it only affects indirectly. Go by the `applies-to` paths where a file has them.
 
-Then list `docs/specs`, if it exists, and read every spec for a system this work touches, including systems it only affects indirectly. Go by the `applies-to` paths where a spec has them. A spec says what is intended, which the code alone can't tell you.
-
-If the project keeps ADRs, read every accepted one that covers what this work touches, going by the `applies-to` paths in the file or by the index in `AGENTS.md`. Accepted ADRs are binding, so the plan has to follow them. Proposed ones aren't, but tell the user if one would change the plan once it's accepted.
+- **A plan for the same work**: update it instead of writing a second one that contradicts it. If it's related but different, read it for decisions that also apply here.
+- **Specs** say what is intended, which the code alone can't tell you.
+- **Accepted ADRs** are binding, so the plan has to follow them. Proposed ones aren't, but tell the user if one would change the plan once it's accepted.
+- **Todos and audits** that this work would finish: link to them in the plan, and make updating them part of its last step.
 
 **If plan mode is active**, or a planning agent that can't edit the project, you can write at most to its own plan file. Do the research and questions as normal, write the draft to that file, review it there, and present it for approval. If there is no such file, do the same with the draft in the chat. Once approved, and as soon as you can edit files, save it to `docs/plans/<name>.md` and stop, even though approval normally means starting work.
 
@@ -108,7 +107,7 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 
 <What will be true afterwards and why it's wanted. Two to four sentences.>
 
-**Out of scope:** <what a reader might expect here but won't find, and why>
+**Out of scope:** <what a reader might expect here but won't find, and why. Say which of it should still be done later.>
 
 ## Current state
 
@@ -167,7 +166,7 @@ Order the steps so that the project still builds and passes its tests after each
 
 You know what you meant, so you will read past the gaps. Use two subagents that haven't seen this conversation. Give them the path to the draft and the original request, but don't defend the plan or tell them what you're unsure about.
 
-- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict a spec in `docs/specs`, miss one that applies, or change specified behaviour without listing it under "Spec changes"? Does any step break a rule of an accepted ADR?
+- **Fact checker**: compare every claim with the repository. Do the files, functions and commands exist and behave as described? Does anything else depend on what's being changed that the plan doesn't mention? Does the plan contradict anything in `docs`, miss a spec that applies, or change specified behaviour without listing it under "Spec changes"? Does any step break a rule of an accepted ADR?
 - **Implementer**: work through the steps as if about to do them. Where would you have to guess or stop? Is a step missing, out of order, or impossible to verify? Does the result deliver the original request? Could a step be dropped, or use something that already exists? Give it the full path of `references/less-code.md` for that last question.
 
 Give both of them the full path of [references/review-findings.md](references/review-findings.md). It says what counts as a finding, and that finding nothing is a good result, because reviewers otherwise invent some.

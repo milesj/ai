@@ -38,7 +38,7 @@ What a post is based on depends on what it says:
 - **Releases, features and anything else about how the software behaves** need the source: a path to the code, or commits, a range, a branch or a pull request. If the user gave neither, ask before doing anything else. If they named only a version, use the range from the last release that the blog covered to this one. Fixes that patch releases already shipped in between are old news, so mention them only if they matter. Read [references/reading-changes.md](references/reading-changes.md) for how to go through changes.
 - **Company news, decisions, plans, dates and opinions** come from the user, because no code can confirm them. Ask for what's missing in one go.
 
-Never make up a reason, a number, a quote, a date or a plan. A post speaks for the people whose names are on it. Look for reasons in commit messages, pull requests, issues, specs and ADRs, and ask if they aren't there. For speed or size claims, use a measurement from one of those, or take one yourself, and say what was measured.
+Never make up a reason, a number, a quote, a date or a plan. A post speaks for the people whose names are on it. Look for reasons in commit messages, pull requests, issues and the source project's `docs` folder, and ask if they aren't there. For speed or size claims, use a measurement from one of those, or take one yourself, and say what was measured.
 
 **Look for breaking changes yourself.** Changelogs miss some, and a reader who hits one feels misled by the post. Compare the old and new code wherever others depend on it: names, defaults, output, file formats, lookup order and environment variables.
 

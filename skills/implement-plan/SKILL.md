@@ -1,17 +1,17 @@
 ---
 name: implement-plan
-description: Carry out an implementation plan from docs/plans one step at a time, using subagents to write the code and pausing for the user's review before each step is tested and committed, then review the whole result until no problems remain and turn the plan into a spec in docs/specs. Use when the user wants to implement, execute, start, continue or resume a saved plan, by name or file path, with phrasings like "implement the lockfile plan", "start on docs/plans/add-cache.md" or "pick up the plan where we left off". Not for writing or revising a plan, or for building something that has no plan file.
+description: Carry out an implementation plan from docs/plans one step at a time, using subagents to write the code and pausing for the user's review before each step is tested and committed, then review the whole result until no problems remain, turn the plan into a spec in docs/specs, and save what it left undone to docs/todo. Use when the user wants to implement, execute, start, continue or resume a saved plan, by name or file path, with phrasings like "implement the lockfile plan", "start on docs/plans/add-cache.md" or "pick up the plan where we left off". Not for writing or revising a plan, or for building something that has no plan file.
 ---
 
 # Implement plan
 
-Carry out a plan written by `create-plan`, or one like it, and leave behind working code, a commit for each step, and a spec that describes the result.
+Carry out a plan written by `create-plan`, or one like it, and leave behind working code, a commit for each step, a spec that describes the result, and a list of whatever is left to do.
 
 Two things guide this skill. The user stays in control: nothing is committed until they have reviewed it. And the work can stop anywhere: progress is saved in the plan file and in git, so a new session can continue without this conversation.
 
 - Plans: `docs/plans/<name>.md`, with unapproved drafts in `docs/plans/draft`
-- Specs: `docs/specs/<system>.md`
-- ADRs: usually `docs/adr/`, which record decisions that bind several systems
+- Specs, which replace finished plans: `docs/specs/<system>.md`
+- Work that a finished plan leaves undone: `docs/todo/<name>.md`
 
 Don't push or open a pull request unless asked.
 
@@ -27,7 +27,7 @@ Use the column for the agent you're running in. In any other, such as OpenCode, 
 
 Your job in this session is to brief them, check their work, and talk to the user. Leaving the code to subagents keeps this conversation short enough to last through a long plan.
 
-Put the project rules that apply to the task in every brief, along with the paths of the ADRs that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
+Put the project rules that apply to the task in every brief, along with the paths of the files in `docs` that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
 
 Three guidelines go with the briefs. Give their full paths, since subagents don't know where this skill is installed:
 
@@ -43,7 +43,7 @@ Below, "step" always means a step in the plan, and "section" means a part of thi
 
 **Check that it's approved.** If the status line says it's awaiting approval, ask whether the user approves it as it stands. If they do, move it to `docs/plans` and continue. If it hasn't been reviewed or has open questions that affect the work, recommend finishing it with `create-plan` first, but let the user decide.
 
-**Read what it relies on:** the whole plan, the project's own rules (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`), and the specs and ADRs it links to. If the project keeps ADRs, also look for accepted ones that cover these files but aren't in the plan, since they may be newer than it. Accepted ADRs are binding: if the plan breaks one, settle that with the user before starting.
+**Read what it relies on:** the whole plan, the project's own rules (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`), and everything in the project's `docs` folder that covers these files. List the folder instead of relying on the plan's links, since something may be newer than the plan. Accepted ADRs are binding: if the plan breaks one, settle that with the user before starting.
 
 **Check that it still fits the code.** The status line names the commit the plan was based on. Look at what has changed since in the files it covers (`git diff --stat <commit> -- <files>`). If a change breaks one of its assumptions, tell the user what no longer holds and agree on a correction to the plan before starting. An implementer that finds the mismatch halfway through will improvise.
 
@@ -117,7 +117,7 @@ If the conversation has become long, a committed step is a good place to stop. S
 Steps that each look right can still be wrong together. Once they're all committed, run the full test suite and compare it with the known failures, then send both reviewers in parallel. Give them the plan's path and the starting commit from its status line, and have them review everything from that commit to `HEAD`.
 
 - **Code reviewer**: bugs, security problems, broken compatibility, and missing tests, including in code that calls what changed. Try inputs and states that the tests don't cover. In the first round, also look for code that isn't needed, as `less-code.md` describes. In later rounds, report that, or any other cost that isn't a bug, only in what the fixes added, so that the loop can end.
-- **Plan reviewer**: does the result achieve the plan's goal? Check every step, decision, edge case and test in the plan against the code, along with the specs it links to and the accepted ADRs that cover the changed files. Look for anything missing, half finished, or left over.
+- **Plan reviewer**: does the result achieve the plan's goal? Check every step, decision, edge case and test in the plan against the code, along with everything in `docs` that covers the changed files, such as specs and accepted ADRs. Look for anything missing, half finished, or left over.
 
 Hold them to `review-findings.md`: every finding needs something concrete behind it, and finding nothing is a good result. This matters because the loop below ends only when they stop finding things, and a reviewer that feels obliged to report something never will.
 
@@ -152,12 +152,23 @@ A plan describes work to be done, so it stops being useful once the work is fini
 
 **Write or update the spec.** Run the `create-or-update-spec` skill with the plan's path, and tell it that the plan is built and that you're running it from here. It updates the spec that covers the system or creates one, has it checked against the code and the plan, and hands it back. Then carry on here with the approval below. If the skill isn't available, tell the user, and ask whether they want to install it first or have you write the spec without it.
 
-**Ask the user to approve it.** Show them the spec with its summary of rule changes and anything unresolved, and say that approving it also deletes the plan. If the plan was never committed, point out that git can't bring it back. Mention any follow-up work the plan lists as out of scope, since deleting it would lose that too, and ask where they want it kept.
+**Save what's left to do.** Deleting the plan would lose everything it mentions but didn't deliver, so go through all of it, including the review log and what came up along the way:
 
-**Commit both together.** Once they approve, delete the plan, fix any links that pointed to it, and commit that with the spec and any ADR drafted above.
+- follow-up work, and anything listed as out of scope that should still happen
+- steps that were skipped, or only partly done
+- findings the user declined for now, rather than for good
+- open questions, known failures, and anything still untested
+
+Check each one against the code, since some may have been done along the way. Write the rest to `docs/todo/<name>.md`, named after the topic, or add it to a file there that already covers the topic. Say what to do, why it was left, and where in the code it belongs, because the reader won't have the plan. Link to the spec for how things work now instead of repeating it. If nothing is left, don't create a file.
+
+What was ruled out for good isn't work to do. It belongs in the spec, with the reason.
+
+**Ask the user to approve them.** Show them the spec with its summary of rule changes and anything unresolved, and the list of what's left to do, so that they can drop what they no longer want. Say that approving also deletes the plan. If the plan was never committed, point out that git can't bring it back.
+
+**Commit it all together.** Once they approve, delete the plan, and point any links to it at the spec or the todo file. Commit that with the spec, the todo file and any ADR drafted above.
 
 ## 5. Finish
 
-Give the user a short summary: what now works, the commits, the spec, what the reviews caught, and anything left undone or untested.
+Give the user a short summary: what now works, the commits, the spec, what the reviews caught, and what is left to do, with a link to the todo file.
 
 If the `usage-report` skill is available, run it for `implement-plan` and show its table. If the work took several sessions, say that it covers only this one.

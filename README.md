@@ -8,18 +8,18 @@ Skills and agents for AI coding tools. They cover planning, building, reviewing,
 
 ## Skills
 
-| Skill                                                            | What it does                                                                                                                          | Example                             |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| [`create-plan`](skills/create-plan/SKILL.md)                     | Researches the code, settles open questions with you, and writes a reviewed implementation plan                                       | "Plan out the lockfile parser"      |
-| [`implement-plan`](skills/implement-plan/SKILL.md)               | Carries out a plan step by step, with your review before each commit, then reviews the whole result and replaces the plan with a spec | "Implement the lockfile plan"       |
-| [`create-or-update-spec`](skills/create-or-update-spec/SKILL.md) | Writes down how a system is meant to work, from a plan or by working it out with you                                                  | "Write a spec for the cache"        |
-| [`create-adr`](skills/create-adr/SKILL.md)                       | Records a decision that binds several systems as an architecture decision record (ADR), and handles accepting or replacing it         | "Make this a rule for every plugin" |
-| [`audit-rust`](skills/audit-rust/SKILL.md)                       | Finds and proves problems in a diff, branch, package or system, then fixes the ones you pick                                          | "Audit `crates/foo`"                |
-| [`review-pr`](skills/review-pr/SKILL.md)                         | Reviews a GitHub pull request in a temporary checkout, and offers to post the findings                                                | "Look at PR 123"                    |
-| [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub issue is correct, then offers to fix it or drafts a reply                                                  | "Is issue 42 a real bug?"           |
-| [`write-docs`](skills/write-docs/SKILL.md)                       | Writes or updates documentation pages from source code or a set of changes, and checks every claim against the code                   | "Update the docs for this branch"   |
-| [`write-blog`](skills/write-blog/SKILL.md)                       | Writes or updates a blog post in the voice of your other posts, from a release, a set of changes or facts you give it                 | "Write the v2.7 release post"       |
-| [`usage-report`](skills/usage-report/SKILL.md)                   | Shows the tokens used by a session or skill, by subagent and model                                                                    | "Where did the tokens go?"          |
+| Skill                                                            | What it does                                                                                                                                                    | Example                             |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`create-plan`](skills/create-plan/SKILL.md)                     | Researches the code, settles open questions with you, and writes a reviewed implementation plan                                                                 | "Plan out the lockfile parser"      |
+| [`implement-plan`](skills/implement-plan/SKILL.md)               | Carries out a plan step by step, with your review before each commit, then reviews the whole result, replaces the plan with a spec, and saves what's left to do | "Implement the lockfile plan"       |
+| [`create-or-update-spec`](skills/create-or-update-spec/SKILL.md) | Writes down how a system is meant to work, from a plan or by working it out with you                                                                            | "Write a spec for the cache"        |
+| [`create-adr`](skills/create-adr/SKILL.md)                       | Records a decision that binds several systems as an architecture decision record (ADR), and handles accepting or replacing it                                   | "Make this a rule for every plugin" |
+| [`audit-rust`](skills/audit-rust/SKILL.md)                       | Finds and proves problems in a diff, branch, package or system, then fixes the ones you pick                                                                    | "Audit `crates/foo`"                |
+| [`review-pr`](skills/review-pr/SKILL.md)                         | Reviews a GitHub pull request in a temporary checkout, and offers to post the findings                                                                          | "Look at PR 123"                    |
+| [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub issue is correct, then offers to fix it or drafts a reply                                                                            | "Is issue 42 a real bug?"           |
+| [`write-docs`](skills/write-docs/SKILL.md)                       | Writes or updates documentation pages from source code or a set of changes, and checks every claim against the code                                             | "Update the docs for this branch"   |
+| [`write-blog`](skills/write-blog/SKILL.md)                       | Writes or updates a blog post in the voice of your other posts, from a release, a set of changes or facts you give it                                           | "Write the v2.7 release post"       |
+| [`usage-report`](skills/usage-report/SKILL.md)                   | Shows the tokens used by a session or skill, by subagent and model                                                                                              | "Where did the tokens go?"          |
 
 The skills stop for your approval at the points that matter. They don't push or open pull requests unless you ask, and they post to GitHub only after a clear yes.
 
@@ -33,6 +33,8 @@ flowchart LR
     cp -->|"docs/plans"| ip["implement-plan"]
     ip -->|"when it's built"| spec["create-or-update-spec"]
     ip -->|"wider decisions"| adr["create-adr"]
+    ip -->|"docs/todo"| todo["What's left to do"]
+    todo --> cp
     spec -->|"docs/specs"| rules["Rules for later work"]
     adr -->|"docs/adr"| rules
 ```
@@ -49,9 +51,10 @@ These go in the project you're working on, not in this repository.
 | `docs/plans/<name>.md`         | Approved plans, with finished steps marked `(Done)` | Until built, then a spec replaces it         |
 | `docs/specs/<system>.md`       | How a system is meant to work                       | As long as the system does                   |
 | `docs/adr/<number>-<title>.md` | Decisions that bind several systems                 | Permanent, though a newer one can replace it |
-| `docs/todo/<name>.md`          | Audits of a package, system or plan                 | Until nothing in it is open                  |
+| `docs/todo/<name>.md`          | Work that a finished plan left undone               | Until it's done                              |
+| `docs/audits/<name>.md`        | Audits of a package, system or plan                 | Until nothing in it is open                  |
 
-If a project already keeps its ADRs or audits somewhere else, the skills follow that.
+If a project's rules name another place for its ADRs or audits, the skills follow that. Before they start, the skills and agents read whatever in `docs` covers the task, so anything else you keep there counts too.
 
 ## Agents
 

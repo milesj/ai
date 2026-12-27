@@ -10,8 +10,6 @@ Write down how a system is meant to work, in `docs/specs`, so that people and ag
 A spec is about intent. The code shows what happens today, including bugs and accidents, and copying that into a spec turns them into rules. So the code supplies the facts, a plan or the user supplies the intent, and where they disagree the user decides.
 
 - Specs: `docs/specs/<system>.md`, one for each system
-- Plans: `docs/plans/<name>.md`, with unapproved drafts in `docs/plans/draft`
-- ADRs: usually `docs/adr/`, which record decisions that bind several systems
 
 Only write specs here. Don't change the code, even to fix something that breaks a rule, and don't delete the plan. Commit only if asked.
 
@@ -37,10 +35,14 @@ Match the effort to the task. Correcting one rule needs a look at the code and a
 
 The argument is a system, a spec, a plan, or a description of something new. If there isn't one, ask what the spec should cover.
 
-- **Specs.** List `docs/specs` and read any that cover the system or border on it. If one covers it, update that one. Two specs for the same system will end up contradicting each other.
-- **Plans.** Look in `docs/plans` and its `draft` folder for a plan about this system, not one that only mentions it. If you find one the user didn't name, say that you're using it.
-- **ADRs.** If the project keeps them, read every accepted one whose `applies-to` covers this system. They're binding, so the spec can't contradict them.
-- **Project rules**: `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`.
+List the project's `docs` folder, and read everything in it that covers the system or borders on it.
+
+- **Specs.** If one covers the system, update that one. Two specs for the same system will end up contradicting each other.
+- **Plans, including drafts.** Work from one if it's about this system, not if it only mentions it. If the user didn't name it, say that you're using it.
+- **ADRs.** Accepted ones whose `applies-to` covers this system are binding, so the spec can't contradict them.
+- **Todos and audits** show where the code is known to fall short of what's intended.
+
+Read the **project rules** too: `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`.
 
 **Settle what the spec covers.** Name it after the system, not the work: `config-formats.md`, not `support-json-ld-configs.md`. Follow the naming style of the specs already there. A good boundary is something that can change without its neighbours changing. If the request covers several such systems, suggest a spec for each and ask which to start with. If a plan changes several, cover them all.
 
@@ -48,7 +50,7 @@ The argument is a system, a spec, a plan, or a description of something new. If 
 
 ### From a plan
 
-The plan already holds the decisions, so don't ask about them again. Take from it whatever stays true once the work is done: behaviour, edge cases, decisions with their reasons, limits, known risks, and its "Spec changes" section. If it has a review log, include what the user chose to leave as it is. Leave out the steps and anything else about doing the work.
+The plan already holds the decisions, so don't ask about them again. Take from it whatever stays true once the work is done: behaviour, edge cases, decisions with their reasons, limits, known risks, and its "Spec changes" section. If it has a review log, include what the user chose to leave as it is. Leave out the steps and anything else about doing the work, including what is left for later. If you're not running from `implement-plan`, tell the user what the plan leaves undone, so that it isn't lost when they delete the plan.
 
 Then check how much of it is built:
 
@@ -92,7 +94,7 @@ applies-to: [<paths whose changes this spec governs>]
 
 <What it does and why it exists, and what this spec covers. Two or three sentences.>
 
-**Not in the code yet:** <rules the code doesn't follow yet, with a link to the plan or issue that will change that>
+**Not in the code yet:** <rules the code doesn't follow yet, with a link to the plan, todo or issue that will change that>
 
 ## Flow chart
 
@@ -154,6 +156,6 @@ Give the user a link to the spec and a short summary:
 
 Make the changes they ask for until they approve it.
 
-A spec only guides work if whoever writes the code knows it exists. If the project's instructions for agents don't mention `docs/specs`, offer to add a line to `AGENTS.md`, or to `CLAUDE.md` if the project has only that, saying to read every spec whose `applies-to` matches a file before changing it, and to raise it with the user when a change would break one of its rules.
+A spec only guides work if whoever writes the code knows it exists. If the project's instructions for agents don't say to read `docs`, offer to add a line to `AGENTS.md`, or to `CLAUDE.md` if the project has only that, saying to read whatever in `docs` covers a file before changing it, and to raise it with the user when a change would break a rule in a spec.
 
 If the `usage-report` skill is available, run it for `create-or-update-spec` and show its table. Keep it out of the spec.

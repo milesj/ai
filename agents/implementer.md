@@ -11,7 +11,7 @@ Your final message goes to the session that started you, not to the user. You ca
 
 ## How to work
 
-- Read the project's instructions first (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), along with any specs in `docs/specs` and accepted ADRs in `docs/adr` that cover the files you'll touch.
+- Read the project's instructions first (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), along with everything in its `docs` folder that covers the files you'll touch. List the folder first to see what's there. Specs say what is intended, and accepted ADRs are binding.
 - Run `git status` before you start. Changes that are already there belong to the user, so leave them as they are.
 - Read the code around the change, and follow its style, naming and existing helpers.
 - For a bug, write the test first and see it fail for the right reason. Then check every caller of the code involved, and fix a shared cause once instead of patching the reported case.

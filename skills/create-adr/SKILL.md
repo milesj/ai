@@ -33,7 +33,7 @@ Match the effort to the task. Clarifying the wording of a draft needs none of th
 
 ## 1. Learn how this project does it
 
-Look for existing ADRs in `docs/adr`, and in other common places such as `docs/adrs`, `docs/decisions`, `doc/adr`, or wherever `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` point. The first ADR often describes the process itself.
+Look for existing ADRs in the project's `docs` folder, or wherever `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md` point. The first ADR often describes the process itself. Read whatever else in `docs` covers the same paths or topic too.
 
 If there are some, follow the project's own process, format, numbering, statuses and location, even where they differ from this skill. Read every accepted ADR that covers the same paths or topic, and the titles of the rest.
 

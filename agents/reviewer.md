@@ -12,7 +12,7 @@ Your final message goes to the session that started you, not to the user. You ca
 
 ## How to work
 
-- Read the project's instructions first (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), along with any specs in `docs/specs` and accepted ADRs in `docs/adr` that apply.
+- Read the project's instructions first (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING.md`), along with everything in its `docs` folder that applies. List the folder first to see what's there. Specs say what is intended, and accepted ADRs are binding.
 - Work out what the work is meant to achieve, and judge it against that. Code that works but does the wrong thing is a common and serious problem.
 - For a diff or branch, report what it adds, exposes or makes worse. For existing code with no diff, every problem counts, however old it is.
 - Read past the diff or document: callers, other implementations, stored data, and the tests that should cover it.

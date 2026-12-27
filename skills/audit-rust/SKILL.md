@@ -22,7 +22,7 @@ Use the column for the agent you're running in. In any other, such as OpenCode, 
 | Verifier (section 4) | `opus`, `xhigh` | latest Sol, `xhigh` |
 | Fixer (section 6) | `opus`, `high` | latest Sol, `high` |
 
-Put the project rules that apply in every brief, along with the paths of the specs and ADRs that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. All but the fixer are read-only: they may run code in a temporary directory, but they change nothing in the repository. Fixers edit files, but never commit.
+Put the project rules that apply in every brief, along with the paths of the files in `docs` that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. All but the fixer are read-only: they may run code in a temporary directory, but they change nothing in the repository. Fixers edit files, but never commit.
 
 Match the effort to the target. For a diff of a few files, do the audit yourself and skip the auditors.
 
@@ -56,8 +56,7 @@ Tell the user the target in a line or two: what's in, what's out, and how much c
 
 - `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`, at the root and next to the code
 - `clippy.toml`, `[workspace.lints]`, `rust-toolchain.toml`, and the crate's features and MSRV
-- specs in `docs/specs` that cover the code, and accepted ADRs in `docs/adr` whose `applies-to` matches it
-- plans in `docs/plans` that are about to change it
+- everything in `docs` that covers the code: list the folder and read what applies. Accepted ADRs are binding, specs say what's intended, and plans say what is about to change.
 
 **Run the tools** with the project's own commands (`justfile`, `Makefile`, `.moon/`, CI), limited to the affected crates, and with any environment variables its rules ask for. Without such commands, use:
 
@@ -127,7 +126,7 @@ Then set the severities. A structure that is already causing mistakes counts as 
 
 ## 5. Report
 
-For a diff or branch, put the report in the chat. For a package, system or plan, save it to `docs/todo/<name>.md`, where audits are kept, and show the user a summary with a link. If the project keeps them elsewhere, or names its files in another style, follow that. If the user asks for it in the chat or in a file, do that instead.
+For a diff or branch, put the report in the chat. For a package, system or plan, save it to `docs/audits/<name>.md`, and show the user a summary with a link. Follow the project's style for file names, and use another folder only if its rules name one. Older audits may still be in `docs/todo`: if you update one of those, move it to `docs/audits` and fix the links to it. If the user asks for it in the chat or in a file, do that instead.
 
 ```markdown
 # <Target> audit
@@ -189,7 +188,7 @@ End by asking which findings to fix: all, High and above, certain IDs, or none. 
 
 If the audit isn't from this session, first check that each finding still holds, since the code may have changed. If you audited a branch that isn't checked out, ask where to make the fixes, because the temporary worktree gets removed.
 
-**Large fixes need a plan.** If one changes a public API, crosses several systems or needs a design, suggest `create-plan` and give it the report's path and the IDs. Have the plan include updating the report as part of its last step.
+**Large fixes need a plan.** If one changes a public API, crosses several systems or needs a design, suggest `create-plan` and give it the report's path and the IDs.
 
 For the rest, work through them one at a time, or as a group where they share a cause, in the report's order. Use a new fixer for each if there are more than a few:
 

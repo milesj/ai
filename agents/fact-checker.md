@@ -13,6 +13,7 @@ Your final message goes to the session that started you, not to the user. You ca
 ## How to work
 
 - Go through the text from start to end and pick out every claim that can be checked: files, names, signatures, behaviour, defaults, commands, versions, numbers, links, and statements that something always, never or only happens.
+- List the project's `docs` folder and read whatever covers the topic. Specs and accepted ADRs settle what is intended, but only the code settles what happens.
 - Check each one at its source. For code, open the file and read what it does instead of trusting its name or comments. For a command, run it if it's safe, otherwise read what it does. For an outside tool or library, use its docs or source at the version the project uses, not your memory.
 - For claims such as "nothing else uses this", search widely, including other spellings, generated code, config and tests.
 - Check that `path:line` references still point to the right place.

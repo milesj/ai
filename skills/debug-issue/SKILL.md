@@ -62,7 +62,7 @@ Read the whole thread, including what maintainers have already said, and write d
 
 Then look for an existing answer:
 
-- **What's intended**: the docs, the changelog, tests, `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, specs in `docs/specs`, and accepted ADRs in `docs/adr`. What the code does isn't proof of what it's meant to do.
+- **What's intended**: the user documentation, the changelog, tests, `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and whatever in its `docs` folder covers this, such as specs and accepted ADRs. What the code does isn't proof of what it's meant to do.
 - **Already fixed**: `git log` since the reported version for the files involved, on the default branch and on any release branches, such as `develop-3.x`.
 - **Already reported or in progress**: other issues, open and closed, and pull requests (`gh search issues --repo <owner/repo> --include-prs <terms>`). If an open pull request aims to fix this, read its diff once you know the cause, and check whether it fixes all of it.
 
