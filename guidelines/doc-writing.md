@@ -12,6 +12,7 @@ The source code decides what is true. Read the code behind everything you descri
 
 Other pages, `--help` text, code comments and specs can be outdated. Use them to learn the project's tone, to see what readers already have, and to find pages to link to, but never as proof of how something works. Don't copy from them either.
 
+- If part of the behaviour is decided somewhere else, such as in a plugin, a library or another repository, follow it there, at the version the project uses. For an outside service or tool, use its official docs.
 - If a page disagrees with the code, follow the code and tell the user which page is wrong.
 - If the code itself looks wrong, ask instead of documenting a bug as a feature.
 - If you can't confirm something, leave it out and say so when you report back. Don't guess, and don't hedge on the page.

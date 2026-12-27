@@ -1,6 +1,6 @@
 # AI
 
-Skills and agents for AI coding tools. They cover planning, building, reviewing, auditing and debugging code, and they keep plans, specs and decisions in the repository, where people and agents can find them later.
+Skills and agents for AI coding tools. They cover planning, building, reviewing, auditing, debugging and documenting code, and they keep plans, specs and decisions in the repository, where people and agents can find them later.
 
 - [`skills`](skills): workflows that you start by asking for them. They aren't tied to one tool, though not every part works everywhere (see [Supported tools](#supported-tools)).
 - [`agents`](agents): subagents with a single role, for Claude Code only.
@@ -17,6 +17,7 @@ Skills and agents for AI coding tools. They cover planning, building, reviewing,
 | [`audit-rust`](skills/audit-rust/SKILL.md)                       | Finds and proves problems in a diff, branch, package or system, then fixes the ones you pick                                          | "Audit `crates/foo`"                |
 | [`review-pr`](skills/review-pr/SKILL.md)                         | Reviews a GitHub pull request in a temporary checkout, and offers to post the findings                                                | "Look at PR 123"                    |
 | [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub issue is correct, then offers to fix it or drafts a reply                                                  | "Is issue 42 a real bug?"           |
+| [`write-docs`](skills/write-docs/SKILL.md)                       | Writes or updates documentation pages from source code or a set of changes, and checks every claim against the code                   | "Update the docs for this branch"   |
 | [`usage-report`](skills/usage-report/SKILL.md)                   | Shows the tokens used by a session or skill, by subagent and model                                                                    | "Where did the tokens go?"          |
 
 The skills stop for your approval at the points that matter. They don't push or open pull requests unless you ask, and they post to GitHub only after a clear yes.
@@ -68,12 +69,12 @@ The skills don't depend on these agents. Each skill lists its own subagent roles
 
 ## Guidelines
 
-| Guideline                                          | What it covers                                                                                                                                  | Used by                                                      |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| [`less-code`](guidelines/less-code.md)             | Solving the whole problem with the least new code, and what never gets cut. Inspired by [Ponytail](https://github.com/DietrichGebert/ponytail). | `create-plan`, `implement-plan`, `debug-issue`, `audit-rust` |
-| [`rust-builds`](guidelines/rust-builds.md)         | Building in `$CARGO_TARGET_DIR` if it's set, to save disk space, without mixing up checkouts                                                    | `implement-plan`, `debug-issue`, `audit-rust`, `review-pr`   |
-| [`review-findings`](guidelines/review-findings.md) | What counts as a real finding, how to prove it, and how severe it is                                                                            | Every skill except `usage-report`                            |
-| [`doc-writing`](guidelines/doc-writing.md)         | Writing docs that junior engineers can follow, based on the source code, with code formatted and linked                                         | Nothing yet, it's for upcoming skills that write docs        |
+| Guideline                                          | What it covers                                                                                                                                  | Used by                                                                  |
+| -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`less-code`](guidelines/less-code.md)             | Solving the whole problem with the least new code, and what never gets cut. Inspired by [Ponytail](https://github.com/DietrichGebert/ponytail). | `create-plan`, `implement-plan`, `debug-issue`, `audit-rust`             |
+| [`rust-builds`](guidelines/rust-builds.md)         | Building in `$CARGO_TARGET_DIR` if it's set, to save disk space, without mixing up checkouts                                                    | `implement-plan`, `debug-issue`, `audit-rust`, `review-pr`, `write-docs` |
+| [`review-findings`](guidelines/review-findings.md) | What counts as a real finding, how to prove it, and how severe it is                                                                            | Every skill except `usage-report`                                        |
+| [`doc-writing`](guidelines/doc-writing.md)         | Writing docs that junior engineers can follow, based on the source code, with code formatted and linked                                         | `write-docs`                                                             |
 
 Each skill has a link to the guidelines it uses in its `references` folder, so there's one copy to edit. To use one in another skill:
 
@@ -112,7 +113,7 @@ Start a new session afterwards.
 ### Requirements
 
 - Git
-- [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`
+- [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`, and for `write-docs` when it documents a pull request
 - Python 3 for `usage-report`
 - A Rust toolchain for `audit-rust`. It uses [cargo-nextest](https://nexte.st) if it's installed.
 
