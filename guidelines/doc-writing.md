@@ -16,7 +16,7 @@ Other pages, `--help` text, code comments and specs can be outdated. Use them to
 - If the code itself looks wrong, ask instead of documenting a bug as a feature.
 - If you can't confirm something, leave it out and say so when you report back. Don't guess, and don't hedge on the page.
 
-Describe how things work now. Leave out how they used to work, unless the page is about upgrading.
+Describe how things work now. Leave out how they used to work, unless the page is about upgrading or announces a change.
 
 ## Make it easy to understand
 
