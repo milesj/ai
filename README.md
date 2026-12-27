@@ -73,6 +73,7 @@ The skills don't depend on these agents. Each skill lists its own subagent roles
 | [`less-code`](guidelines/less-code.md)             | Solving the whole problem with the least new code, and what never gets cut. Inspired by [Ponytail](https://github.com/DietrichGebert/ponytail). | `create-plan`, `implement-plan`, `debug-issue`, `audit-rust` |
 | [`rust-builds`](guidelines/rust-builds.md)         | Building in `$CARGO_TARGET_DIR` if it's set, to save disk space, without mixing up checkouts                                                    | `implement-plan`, `debug-issue`, `audit-rust`, `review-pr`   |
 | [`review-findings`](guidelines/review-findings.md) | What counts as a real finding, how to prove it, and how severe it is                                                                            | Every skill except `usage-report`                            |
+| [`doc-writing`](guidelines/doc-writing.md)         | Writing docs that junior engineers can follow, based on the source code, with code formatted and linked                                         | Nothing yet, it's for upcoming skills that write docs        |
 
 Each skill has a link to the guidelines it uses in its `references` folder, so there's one copy to edit. To use one in another skill:
 
