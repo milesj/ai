@@ -1,6 +1,6 @@
 ---
 name: write-docs
-description: Create or update one or many documentation pages (guides, references, tutorials, command pages, READMEs, blog posts) from the user's instructions, based on source code at a given path or on the changes in given commits, branches or pull requests, then check every claim against that code. Use when the user wants docs written, filled in, expanded, corrected or brought up to date, with phrasings like "document the cache engine from ~/Projects/foo", "write a page for each command", "update the docs for what changed on this branch", "fill in the empty sections of cache.mdx" or "which docs does this commit make outdated?". Not for specs, ADRs or implementation plans, or for comments inside code.
+description: Create or update one or many documentation pages (guides, references, tutorials, command pages, READMEs) from the user's instructions, based on source code at a given path or on the changes in given commits, branches or pull requests, then check every claim against that code. Use when the user wants docs written, filled in, expanded, corrected or brought up to date, with phrasings like "document the cache engine from ~/Projects/foo", "write a page for each command", "update the docs for what changed on this branch", "fill in the empty sections of cache.mdx" or "which docs does this commit make outdated?". Not for blog posts, specs, ADRs or implementation plans, or for comments inside code.
 ---
 
 # Write docs
@@ -30,7 +30,7 @@ Writers edit only the pages they're given. The other two are read-only: they rep
 **The source is required**, because docs written from memory or from other docs repeat old mistakes. It's one or both of these:
 
 - **A path** to the code being documented, which may be in another repository than the docs. Document the code as it is there now.
-- **Changes**: commits, a range, a branch or a pull request. Document what they change.
+- **Changes**: commits, a range, a branch or a pull request. Document what they change. Read [references/reading-changes.md](references/reading-changes.md) for how to go through them.
 
 If the user gave neither, ask before doing anything else. If the project's rules or the instructions name where the source lives, suggest that, so that they only have to confirm it.
 
@@ -39,24 +39,6 @@ Check that the source exists and holds what the instructions describe. Note its 
 **The instructions** may be in the message or in a file it points to, such as a prompt with a page structure. Follow a structure they give exactly, including what they say about sections that don't apply. If they say nothing about those, leave the section out. If the instructions conflict with the guideline or the project's style guide, the instructions win.
 
 **Read the docs project's rules**: its style guide, `AGENTS.md`, `CLAUDE.md` or whatever else it uses to instruct agents, and `CONTRIBUTING.md`. For a new page, also read two or three finished ones of the same kind, for their structure, components and tone.
-
-### Reading changes
-
-Work in the repository that has the changes, without switching its branch, since the user may be working there.
-
-| Given | What to read |
-|---|---|
-| A commit | `git show <commit>` |
-| Several commits | Each one, oldest first |
-| A range | `git log --stat <from>..<to>`, then each commit that matters |
-| A branch | The same, from `<default-branch>..<branch>` |
-| A pull request | `gh pr diff <number>`, along with its description |
-
-Going by commit keeps a large rename or a version bump from burying the rest. For the combined result, use `git diff <from>...<to>`.
-
-A diff shows what changed, but not how the result works. Read the full code at the end of the changes, with `git show <ref>:<path>` and `git grep <pattern> <ref>` if that isn't what's checked out. Commit messages and descriptions say what was intended, so check them against the code too.
-
-If later commits on the default branch changed the same behaviour again, tell the user, and document the newest version unless they say otherwise.
 
 ## 2. Choose the pages
 
