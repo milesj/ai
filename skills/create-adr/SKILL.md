@@ -76,7 +76,7 @@ The argument is a decision, a draft, or an accepted ADR to change. If there isn'
 
 **Survey the code.** Find out what each place the rule would cover does today, because the disagreement between them is usually the reason for the ADR, and the rule has to be possible to follow everywhere. Send explorers in parallel if there's a lot to cover, split by area. Have them report every case they find with its file, including the odd ones, and which existing helpers already do the right thing.
 
-**Find the reasons.** Look at the issues, PRs, audits, plans and specs behind the decision, and at how the tools involved really behave.
+**Find the reasons.** Look at the issues, PRs, audits, plans and specs behind the decision, and at how the tools involved really behave. Issues may be in GitHub or Linear: [references/issues.md](references/issues.md) covers how to load them and what to keep out of the ADR.
 
 **Decide with the user.** Show them briefly what the survey found and the realistic options, with what each costs and which existing code it would put in the wrong, and recommend one. Then settle what only they can decide: how strict each rule is, what it covers, and which exceptions to allow. If they've already made the decision, don't reopen it, but do tell them about any code or ADR that it conflicts with.
 

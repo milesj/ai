@@ -32,7 +32,9 @@ Writers edit only the pages they're given. The other two are read-only: they rep
 - **A path** to the code being documented, which may be in another repository than the docs. Document the code as it is there now.
 - **Changes**: commits, a range, a branch or a pull request. Document what they change. Read [references/reading-changes.md](references/reading-changes.md) for how to go through them.
 
-If the user gave neither, ask before doing anything else. If the project's rules or the instructions name where the source lives, suggest that, so that they only have to confirm it.
+If the user gave a GitHub or Linear issue, the source is the commits and pull requests linked to it. The issue itself explains why, but it isn't proof of what the code does. [references/issues.md](references/issues.md) covers how to load one and what to keep off the pages.
+
+If the user gave none of these, ask before doing anything else. If the project's rules or the instructions name where the source lives, suggest that, so that they only have to confirm it.
 
 Check that the source exists and holds what the instructions describe. Note its branch and commit for the report, and whether it has uncommitted changes, because the docs would then describe code that nobody else has.
 

@@ -16,12 +16,12 @@ Skills and agents for AI coding tools. They cover planning, building, reviewing,
 | [`create-adr`](skills/create-adr/SKILL.md)                       | Records a decision that binds several systems as an architecture decision record (ADR), and handles accepting or replacing it                                   | "Make this a rule for every plugin" |
 | [`audit-rust`](skills/audit-rust/SKILL.md)                       | Finds and proves problems in a diff, branch, package or system, then fixes the ones you pick                                                                    | "Audit `crates/foo`"                |
 | [`review-pr`](skills/review-pr/SKILL.md)                         | Reviews a GitHub pull request in a temporary checkout, and offers to post the findings                                                                          | "Look at PR 123"                    |
-| [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub issue is correct, then offers to fix it or drafts a reply                                                                            | "Is issue 42 a real bug?"           |
+| [`debug-issue`](skills/debug-issue/SKILL.md)                     | Works out whether a GitHub or Linear issue is correct, then offers to fix it or drafts a reply                                                                  | "Is issue 42 a real bug?"           |
 | [`write-docs`](skills/write-docs/SKILL.md)                       | Writes or updates documentation pages from source code or a set of changes, and checks every claim against the code                                             | "Update the docs for this branch"   |
 | [`write-blog`](skills/write-blog/SKILL.md)                       | Writes or updates a blog post in the voice of your other posts, from a release, a set of changes or facts you give it                                           | "Write the v2.7 release post"       |
 | [`usage-report`](skills/usage-report/SKILL.md)                   | Shows the tokens used by a session or skill, by subagent and model                                                                                              | "Where did the tokens go?"          |
 
-The skills stop for your approval at the points that matter. They don't push or open pull requests unless you ask, and they post to GitHub only after a clear yes.
+The skills stop for your approval at the points that matter. They don't push or open pull requests unless you ask, and they post to GitHub or Linear only after a clear yes.
 
 ### How they fit together
 
@@ -80,6 +80,7 @@ The skills don't depend on these agents. Each skill lists its own subagent roles
 | [`review-findings`](guidelines/review-findings.md) | What counts as a real finding, how to prove it, and how severe it is                                                                            | Every skill except `usage-report`                                                      |
 | [`doc-writing`](guidelines/doc-writing.md)         | Writing docs that junior engineers can follow, based on the source code, with code formatted and linked                                         | `write-docs`, `write-blog`                                                             |
 | [`reading-changes`](guidelines/reading-changes.md) | Going through commits, a branch or a pull request without missing what matters or trusting the commit messages                                  | `write-docs`, `write-blog`                                                             |
+| [`issues`](guidelines/issues.md)                   | Recognizing and loading GitHub and Linear issues, what to keep private, and how to refer to, comment on and close them                          | Every skill except `audit-rust` and `usage-report`                                     |
 
 Each skill has a link to the guidelines it uses in its `references` folder, so there's one copy to edit. To use one in another skill:
 
@@ -158,7 +159,8 @@ To install a single skill, replace `*` with its name, such as `skills/write-docs
 ### Requirements
 
 - Git
-- [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`, and for `write-docs` and `write-blog` when they work from a pull request
+- [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`, and for the other skills when they work from a GitHub issue or pull request
+- [Linear's MCP server](https://linear.app/docs/mcp), connected in your coding tool, or a `LINEAR_API_KEY` environment variable, to work from Linear issues
 - Python 3 for `usage-report`
 - A Rust toolchain for `audit-rust`. It uses [cargo-nextest](https://nexte.st) if it's installed.
 

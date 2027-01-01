@@ -1,6 +1,6 @@
 ---
 name: create-plan
-description: Research a codebase and write an implementation plan to docs/plans, asking the user about decisions only they can make and having the draft independently reviewed before it is finalized. Use when the user wants a written, saved or reviewable plan for a feature, refactor, migration or large fix, with phrasings like "plan out X before we build it", "write up an implementation plan for X" or "turn this idea into a plan", or wants an existing draft in docs/plans/draft reviewed and finalized. Not for quick questions about approach, carrying out an existing plan, or plans that aren't about code.
+description: Research a codebase and write an implementation plan to docs/plans, asking the user about decisions only they can make and having the draft independently reviewed before it is finalized. Use when the user wants a written, saved or reviewable plan for a feature, refactor, migration or large fix, with phrasings like "plan out X before we build it", "write up an implementation plan for X", "turn this idea into a plan" or "plan ENG-123", or wants an existing draft in docs/plans/draft reviewed and finalized. Not for quick questions about approach, carrying out an existing plan, or plans that aren't about code.
 ---
 
 # Create plan
@@ -40,7 +40,7 @@ Put two things in every brief:
 
 ## 1. Frame the task
 
-The argument is either a description of the work or a path to an existing draft. With neither, ask what to plan. With a draft, its status line says which commit it was based on and how far it got, so continue from there. A draft without one, such as one written by plan mode, hasn't been reviewed. If the files it covers have changed since that commit (`git diff --stat <commit> -- <files>`), recheck those parts and update the commit before going on.
+The argument is a description of the work, a GitHub or Linear issue, or a path to an existing draft. With none of them, ask what to plan. For an issue, or if the user mentions one, read [references/issues.md](references/issues.md) for how to load it and what to keep out of the plan. An issue says what someone wants, not what has been decided, so questions it leaves open still go to the user. With a draft, its status line says which commit it was based on and how far it got, so continue from there. A draft without one, such as one written by plan mode, hasn't been reviewed. If the files it covers have changed since that commit (`git diff --stat <commit> -- <files>`), recheck those parts and update the commit before going on.
 
 Restate the goal to yourself: what should be true afterwards, and what is out of scope. If the request could mean two substantially different things, ask now, since researching the wrong one wastes everything that follows.
 
@@ -102,6 +102,8 @@ Save it to `docs/plans/draft/<name>.md` right away, so that reviewers can read t
 # <What this delivers>
 
 **Status:** Based on `<short commit>` · <Not reviewed | Reviewed, awaiting approval | Approved>
+
+**Issue:** <link to the GitHub or Linear issue this carries out, if there is one>
 
 ## Goal
 

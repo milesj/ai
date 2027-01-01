@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: Review a GitHub pull request by checking it out in an isolated worktree, running its tests, and reporting only real problems (bugs, security, breaking changes, performance, missing tests) ranked by severity, with an offer to post them as inline comments. Use whenever the user shares a github.com pull request URL or a PR number and wants it reviewed, checked, or judged safe to merge, including casual phrasings like "look at PR 123", "can we merge this?", "what do you think of this PR" or "anything wrong with 42?". Not for reviewing uncommitted local changes, creating PRs, or fixing CI.
+description: Review a GitHub pull request by checking it out in an isolated worktree, running its tests, and reporting only real problems (bugs, security, breaking changes, performance, missing tests) ranked by severity, with an offer to post them as inline comments. Use whenever the user shares a github.com pull request URL or a PR number, or a Linear issue whose PR they mean, and wants it reviewed, checked, or judged safe to merge, including casual phrasings like "look at PR 123", "can we merge this?", "what do you think of this PR" or "anything wrong with 42?". Not for reviewing uncommitted local changes, creating PRs, or fixing CI.
 compatibility: Requires git and the GitHub CLI (gh), authenticated.
 ---
 
@@ -12,7 +12,7 @@ A review is only useful if people act on it. Every false alarm or nitpick costs 
 
 ## 1. Prepare
 
-The argument is a PR URL, or a number when running inside a clone of the PR's repository. If neither was given, ask which PR.
+The argument is a PR URL, or a number when running inside a clone of the PR's repository. If neither was given, ask which PR. For a Linear issue, such as `ENG-123`, load it as [references/issues.md](references/issues.md) describes, and review the pull request linked to it. If several are, ask which.
 
 Run the script from the user's repository, so that a bare number resolves to the right place:
 
@@ -24,7 +24,7 @@ It checks the PR out in a temporary directory, leaving the user's branch and wor
 
 ## 2. Understand the change
 
-Read the metadata first: description, linked issues, CI status, and what other reviewers have already said. Work out what the PR is meant to do, because many of the worst bugs are code that works but does the wrong thing. Read the project's own guidance too (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`) as it stands at `merge_base`.
+Read the metadata first: description, linked issues, CI status, and what other reviewers have already said. An issue may be in Linear, with its ID in the title, description or branch name. [references/issues.md](references/issues.md) covers how to load one and what to keep private. If you can't reach it, go on without it, and say so in the review you show the user. Work out what the PR is meant to do, because many of the worst bugs are code that works but does the wrong thing. Read the project's own guidance too (`AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and `CONTRIBUTING.md`) as it stands at `merge_base`.
 
 Then read the diff. Skim lockfiles, snapshots and generated output, but check that they match the source change that supposedly produced them. If the diff does much more than the description says, that is a finding in itself.
 
@@ -164,6 +164,6 @@ gh api repos/<owner>/<repo>/pulls/<number>/reviews --input review.json
 - Use `COMMENT`. Approving or requesting changes is the user's decision, so only do that if they ask for it. GitHub rejects both on the user's own PR.
 - `line` is the line number in the new file, with side `RIGHT`. For a deleted line, use the old number with side `LEFT`. It must fall inside a diff hunk, or GitHub rejects the whole review.
 - If the PR has new commits since `head`, tell the user before posting.
-- Leave out anything from plans, specs or ADRs that exist only in the user's working tree. They haven't been published, and a review is public.
+- Leave out anything from plans, specs or ADRs that exist only in the user's working tree. They haven't been published, and a review is public. The same goes for anything you know only from a Linear issue.
 
 Afterwards, share the link to the review.

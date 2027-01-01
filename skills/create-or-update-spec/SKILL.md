@@ -33,7 +33,7 @@ Match the effort to the task. Correcting one rule needs a look at the code and a
 
 ## 1. Find what already exists
 
-The argument is a system, a spec, a plan, or a description of something new. If there isn't one, ask what the spec should cover.
+The argument is a system, a spec, a plan, a GitHub or Linear issue, or a description of something new. If there isn't one, ask what the spec should cover. For an issue, read [references/issues.md](references/issues.md) for how to load it and what to keep out of the spec. An issue says what someone wants, so confirm with the user what is really intended.
 
 List the project's `docs` folder, and read everything in it that covers the system or borders on it.
 

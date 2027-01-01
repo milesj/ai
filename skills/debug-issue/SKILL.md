@@ -1,19 +1,19 @@
 ---
 name: debug-issue
-description: Debug a GitHub issue to find out whether it's correct, by reproducing it, tracing the cause and checking what the project intends. Reports valid issues with their cause and offers to fix them, and drafts a reply for the ones that aren't valid, with an offer to post it and close the issue. Use whenever the user shares a github.com issue URL or an issue number and wants it looked into, reproduced, verified, triaged, answered or fixed, including casual phrasings like "look at issue 123", "is this a real bug?", "can you repro 42" or "fix issue 42". Not for pull requests, or for bugs that have no GitHub issue.
-compatibility: Requires git and the GitHub CLI (gh), authenticated.
+description: Debug a GitHub or Linear issue to find out whether it's correct, by reproducing it, tracing the cause and checking what the project intends. Reports valid issues with their cause and offers to fix them, and drafts a reply for the ones that aren't valid, with an offer to post it and close the issue. Use whenever the user shares a github.com or linear.app issue URL, an issue number, or a Linear ID such as ENG-123, and wants it looked into, reproduced, verified, triaged, answered or fixed, including casual phrasings like "look at issue 123", "is this a real bug?", "can you repro ENG-42" or "fix issue 42". Not for pull requests, or for bugs that have no issue.
+compatibility: Requires git and the GitHub CLI (gh), authenticated. Linear issues also need Linear's MCP server or an API key.
 ---
 
 # Debug issue
 
-Work out whether a GitHub issue is right, and prove it either way.
+Work out whether a GitHub or Linear issue is right, and prove it either way.
 
 An issue holds two separate things: what the reporter saw, and why they think it happened. Either can be wrong while the other is right. A confident explanation with links to the code is still a claim to check, and a vague or badly written report can still be a real bug.
 
 Two rules hold throughout:
 
 - **Find out, don't fix.** No fix is written until the user has read the findings and said yes, even if it's one line. If you've already written the fix, you stop looking for reasons that the diagnosis is wrong.
-- **Nothing is posted to GitHub without a clear yes.** Comments are public and appear under the user's name.
+- **Nothing is posted or changed on the issue without a clear yes.** Comments appear under the user's name, and on GitHub they're usually public.
 
 ## Subagents
 
@@ -31,15 +31,19 @@ Put the project rules that apply in every brief, because some subagents start wi
 
 ## 1. Load the issue
 
-The argument is an issue URL, or a number when running inside a clone of its repository. If neither was given, ask which issue.
+The argument is an issue's URL or ID. If it wasn't given, ask which issue.
+
+Read [references/issues.md](references/issues.md) first. It covers how to recognize and load GitHub and Linear issues, what to keep private, how to refer to an issue, and how to comment on or close one.
+
+For GitHub:
 
 ```bash
 gh issue view <url-or-number> --json number,title,body,author,state,stateReason,labels,comments,createdAt,url,closedByPullRequestsReferences
 ```
 
-GitHub numbers issues and pull requests together, so this also accepts a pull request. If the returned `url` contains `/pull/`, say so, suggest `review-pr`, and stop.
+It numbers issues and pull requests together, so this also accepts a pull request. If the returned `url` contains `/pull/`, say so, suggest `review-pr`, and stop.
 
-If the issue is already closed, tell the user how it was resolved, and carry on only if they want to check that.
+If the issue is already closed, or in a completed, canceled or duplicate status in Linear, tell the user how it was resolved, and carry on only if they want to check that.
 
 **Get the code without touching the user's checkout.** Fetch, then add a worktree of the default branch in a temporary directory, and do all the debugging there:
 
@@ -64,7 +68,7 @@ Then look for an existing answer:
 
 - **What's intended**: the user documentation, the changelog, tests, `AGENTS.md`, `CLAUDE.md` or whatever else the project uses to instruct agents, and whatever in its `docs` folder covers this, such as specs and accepted ADRs. What the code does isn't proof of what it's meant to do.
 - **Already fixed**: `git log` since the reported version for the files involved, on the default branch and on any release branches, such as `develop-3.x`.
-- **Already reported or in progress**: other issues, open and closed, and pull requests (`gh search issues --repo <owner/repo> --include-prs <terms>`). If an open pull request aims to fix this, read its diff once you know the cause, and check whether it fixes all of it.
+- **Already reported or in progress**: other issues, open and closed, and pull requests (`gh search issues --repo <owner/repo> --include-prs <terms>`). For a Linear issue, search Linear too. If an open pull request aims to fix this, read its diff once you know the cause, and check whether it fixes all of it.
 
 ## 3. Debug it
 
@@ -109,7 +113,7 @@ If only the code shows that something is intended, don't decide that yourself. T
 ## 5. Report a valid issue
 
 ```markdown
-## <Issue title> ([owner/repo#N](url))
+## <Issue title> ([<owner/repo#N, or ENG-123>](url))
 
 **Verdict:** <Valid | Valid, upstream | Valid, docs | Feature request> · <Critical | High | Medium | Low> · <Reproduced | From reading the code>
 
@@ -145,7 +149,7 @@ If only the code shows that something is intended, don't decide that yourself. T
 
 For a feature request, replace the cause and reproduction with what exists today and what adding it would involve.
 
-If the issue describes a security problem, tell the user first, before anything else in the report. Its details are already public, so they may want to act quickly, and nothing you post should add to them.
+If the issue describes a security problem, tell the user first, before anything else in the report. On a public GitHub issue the details are already out, so they may want to act quickly, and nothing you post should add to them. If it's only in Linear, keep it that way: a public branch, commit or pull request would disclose it before a fix is released, so ask how they want to handle it.
 
 Then ask whether to fix it, and with which approach if there's a real choice. Offer what fits:
 
@@ -187,7 +191,7 @@ If they don't want a fix now, go to section 8 after that.
 
   Avoid folders that an app cleans up by itself, such as `$CODEX_HOME/worktrees` for Codex, because the fix could be deleted with them.
 
-Name the branch after the problem in the style of the project's other branches, such as `fix-2867-lockfile-hash`. If the project's rules send this kind of fix to a release branch, or the bug exists only there, ask before using that as the base instead.
+Name the branch after the problem in the style of the project's other branches, such as `fix-2867-lockfile-hash`, with the Linear ID instead of the number where the project does that. If the project's rules send this kind of fix to a release branch, or the bug exists only there, ask before using that as the base instead.
 
 If the current directory isn't a clone of the repository, ask where the user wants it.
 
@@ -213,7 +217,7 @@ For Rust, if the `audit-rust` skill is available, also have it follow sections 2
 
 Check each finding against the code, fix the ones that hold up, and run the tests again. If those fixes were more than small ones, have them reviewed once more. If that still turns up real problems, stop and talk to the user, because the approach is probably wrong.
 
-Then show the user what changed, where it is (the branch, and the worktree's path if there is one), what was tested, and what the review caught. Don't commit, push or open a pull request unless asked. When they do ask, mention the issue as `Fixes #<number>`, so that merging closes it.
+Then show the user what changed, where it is (the branch, and the worktree's path if there is one), what was tested, and what the review caught. Don't commit, push or open a pull request unless asked. When they do ask, refer to the issue as `references/issues.md` describes, so that merging closes it.
 
 ## 7. Answer an issue that isn't valid
 
@@ -234,7 +238,7 @@ What to include depends on the verdict:
 - **Duplicate**: a link to the other issue, and anything new that this one adds to it
 - **Not enough to tell**: what you tried, and the one or two things that would settle it, such as a trace log or a version
 
-Use only what is public. Leave out local paths, and plans, specs or branches that haven't been pushed. Don't promise a fix, a release or a date that the user hasn't.
+On GitHub, or in a Linear thread that is synced with it, use only what is public. Leave out local paths, and plans, specs or branches that haven't been pushed. Don't promise a fix, a release or a date that the user hasn't.
 
 **Ask once**, with these choices:
 
@@ -242,9 +246,11 @@ Use only what is public. Leave out local paths, and plans, specs or branches tha
 2. Post it and leave the issue open
 3. Don't post it
 
-Leave out the first choice when it doesn't apply: the verdict is "Not enough to tell", the issue is already closed, or the user can't close it (`gh api repos/<owner>/<repo> --jq .permissions.triage` is false and they didn't open it). If they want the wording changed, change it and show it again. If they disagree with the verdict, their word settles what's intended: go to section 5.
+Leave out the first choice when it doesn't apply: the verdict is "Not enough to tell", the issue is already closed, or the user can't close it (on GitHub, `gh api repos/<owner>/<repo> --jq .permissions.triage` is false and they didn't open it). If they want the wording changed, change it and show it again. If they disagree with the verdict, their word settles what's intended: go to section 5.
 
-Before posting, check for new comments since you loaded the issue. If one changes the answer, go back to the user. Then write the comment to a file, because backticks and quotes get mangled on the command line:
+Before posting, check for new comments since you loaded the issue. If one changes the answer, go back to the user.
+
+For Linear, post the comment with its tools, and close the issue by changing its status as `references/issues.md` describes. For GitHub, write the comment to a file, because backticks and quotes get mangled on the command line:
 
 ```bash
 gh issue comment <url> --body-file <file>
@@ -263,4 +269,4 @@ If you built Rust code in a shared target folder from a temporary checkout or a 
 
 Remove the temporary directory and its worktree (`git worktree remove --force <temporary-dir>/repo`). Keep a worktree that holds a fix, and tell the user how to remove it once it's merged.
 
-If the `usage-report` skill is available, run it for `debug-issue` and show its table. It's for the user only, so never include it in anything posted to GitHub.
+If the `usage-report` skill is available, run it for `debug-issue` and show its table. It's for the user only, so never include it in anything posted to GitHub or Linear.

@@ -1,6 +1,6 @@
 ---
 name: implement-plan
-description: Carry out an implementation plan from docs/plans one step at a time, using subagents to write the code and pausing for the user's review before each step is tested and committed, then review the whole result until no problems remain, turn the plan into a spec in docs/specs, and save what it left undone to docs/todo. Use when the user wants to implement, execute, start, continue or resume a saved plan, by name or file path, with phrasings like "implement the lockfile plan", "start on docs/plans/add-cache.md" or "pick up the plan where we left off". Not for writing or revising a plan, or for building something that has no plan file.
+description: Carry out an implementation plan from docs/plans one step at a time, using subagents to write the code and pausing for the user's review before each step is tested and committed, then review the whole result until no problems remain, turn the plan into a spec in docs/specs, and save what it left undone to docs/todo. Use when the user wants to implement, execute, start, continue or resume a saved plan, by name, file path or the issue it's for, with phrasings like "implement the lockfile plan", "start on docs/plans/add-cache.md" or "pick up the plan where we left off". Not for writing or revising a plan, or for building something that has no plan file.
 ---
 
 # Implement plan
@@ -29,17 +29,18 @@ Your job in this session is to brief them, check their work, and talk to the use
 
 Put the project rules that apply to the task in every brief, along with the paths of the files in `docs` that do, because some subagents start without the project's `AGENTS.md` or `CLAUDE.md`. Reviewers are read-only: they report back and change nothing. Implementers edit files, but never commit.
 
-Three guidelines go with the briefs. Give their full paths, since subagents don't know where this skill is installed:
+Three guidelines go with the briefs, and a fourth is for you. Give their full paths, since subagents don't know where this skill is installed:
 
 - [references/less-code.md](references/less-code.md), for implementers and the code reviewer. The plan comes first: an implementer that finds a smaller way than the one the plan describes should report it, not switch to it.
 - [references/review-findings.md](references/review-findings.md), for both reviewers. It says what counts as a finding.
 - [references/rust-builds.md](references/rust-builds.md), in Rust projects, for everyone who builds, including you. It says to respect `$CARGO_TARGET_DIR` instead of making another target folder.
+- [references/issues.md](references/issues.md), for you, if the plan has an issue. It covers loading it, referring to it in commits, and what to keep private.
 
 Below, "step" always means a step in the plan, and "section" means a part of this skill.
 
 ## 1. Get ready
 
-**Find the plan.** The argument is a plan name or a file path. If there isn't one, or it matches nothing, list the plans in `docs/plans` and `docs/plans/draft` with their titles and statuses, and ask which to implement. If there are none, say so and suggest `create-plan`.
+**Find the plan.** The argument is a plan name, a file path, or a GitHub or Linear issue, which you'll find in the plan that has it on its "Issue" line. If there isn't one, or it matches nothing, list the plans in `docs/plans` and `docs/plans/draft` with their titles and statuses, and ask which to implement. If there are none, say so and suggest `create-plan`.
 
 **Check that it's approved.** If the status line says it's awaiting approval, ask whether the user approves it as it stands. If they do, move it to `docs/plans` and continue. If it hasn't been reviewed or has open questions that affect the work, recommend finishing it with `create-plan` first, but let the user decide.
 
@@ -106,7 +107,7 @@ Fix whatever fails. If the fix goes beyond what the user approved, such as a dif
 ### 2. Parse the lockfile (Done)
 ```
 
-If the step departed from the plan, update its "Decisions" section too, because the spec will be written from it. Then commit the step's files by name, along with the plan if it's tracked in git, including its move out of `draft` if you just approved it. Follow the style of the project's recent commit messages, and describe the change itself, not its step number, since the plan won't exist later.
+If the step departed from the plan, update its "Decisions" section too, because the spec will be written from it. Then commit the step's files by name, along with the plan if it's tracked in git, including its move out of `draft` if you just approved it. Follow the style of the project's recent commit messages, and describe the change itself, not its step number, since the plan won't exist later. If the plan has an issue, refer to it as `references/issues.md` describes, without closing it yet.
 
 Tell the user it's committed in one line, and go on to the next step.
 
@@ -165,7 +166,7 @@ What was ruled out for good isn't work to do. It belongs in the spec, with the r
 
 **Ask the user to approve them.** Show them the spec with its summary of rule changes and anything unresolved, and the list of what's left to do, so that they can drop what they no longer want. Say that approving also deletes the plan. If the plan was never committed, point out that git can't bring it back.
 
-**Commit it all together.** Once they approve, delete the plan, and point any links to it at the spec or the todo file. Commit that with the spec, the todo file and any ADR drafted above.
+**Commit it all together.** Once they approve, delete the plan, and point any links to it at the spec or the todo file. Commit that with the spec, the todo file and any ADR drafted above. If the plan had an issue and nothing it asks for is left, this is the commit that closes it.
 
 ## 5. Finish
 
