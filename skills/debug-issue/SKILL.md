@@ -1,6 +1,6 @@
 ---
 name: debug-issue
-description: Debug a GitHub or Linear issue to find out whether it's correct, by reproducing it, tracing the cause and checking what the project intends. Reports valid issues with their cause and offers to fix them, and drafts a reply for the ones that aren't valid, with an offer to post it and close the issue. Use whenever the user shares a github.com or linear.app issue URL, an issue number, or a Linear ID such as ENG-123, and wants it looked into, reproduced, verified, triaged, answered or fixed, including casual phrasings like "look at issue 123", "is this a real bug?", "can you repro ENG-42" or "fix issue 42". Not for pull requests, or for bugs that have no issue.
+description: Debug a GitHub or Linear issue to find out whether it's correct, by reproducing it, tracing the cause and checking what the project intends. Reports valid issues with their cause and offers to fix them, and drafts a reply for the ones that aren't valid, with an offer to post it and close the issue. Use whenever the user shares a github.com or linear.app issue URL, an issue number, or a Linear ID such as ENG-123, and wants it looked into, reproduced, verified, answered or fixed, including casual phrasings like "look at issue 123", "is this a real bug?", "can you repro ENG-42" or "fix issue 42". Not for pull requests, for bugs that have no issue, or for sorting through many issues (use triage).
 compatibility: Requires git and the GitHub CLI (gh), authenticated. Linear issues also need Linear's MCP server or an API key.
 ---
 
@@ -159,7 +159,7 @@ Then ask whether to fix it, and with which approach if there's a real choice. Of
 - **Upstream**: a report or fix there, a workaround here, or both.
 - **Not now**: offer to post the findings on the issue, since they exist only in this conversation otherwise.
 
-If they want the findings posted, draft a comment with the cause, the smallest reproduction, what else is affected, and the recommended approach, so that whoever picks it up can start from there. Follow section 7's rules for what a comment may contain and how to post it, show the draft in full, and post it only after a clear yes. The issue stays open. Don't offer this for a security problem.
+If they want the findings posted, draft a comment with the cause, the smallest reproduction, what else is affected, and the recommended approach, so that whoever picks it up can start from there. Write and post it as `references/issues.md` describes, show the draft in full, and post it only after a clear yes. The issue stays open. Don't offer this for a security problem.
 
 If they don't want a fix now, go to section 8 after that.
 
@@ -223,13 +223,7 @@ Then show the user what changed, where it is (the branch, and the worktree's pat
 
 First tell the user the verdict, in a few sentences, with the evidence behind it: what you ran, on which version, and where the docs or code settle it.
 
-Then draft the comment and show it in full. It's written to someone who took the time to report a problem, so:
-
-- start with the answer, then the reason
-- show how you know: the version you tested, the result, and a link to the docs, commit or issue
-- say what they can do instead, with a snippet if that helps
-- say so if part of their report was right
-- keep it short and friendly, and don't lecture
+Then draft the comment as `references/issues.md` describes, and show it in full. Include the version you tested and the result.
 
 What to include depends on the verdict:
 
@@ -238,28 +232,15 @@ What to include depends on the verdict:
 - **Duplicate**: a link to the other issue, and anything new that this one adds to it
 - **Not enough to tell**: what you tried, and the one or two things that would settle it, such as a trace log or a version
 
-On GitHub, or in a Linear thread that is synced with it, use only what is public. Leave out local paths, and plans, specs or branches that haven't been pushed. Don't promise a fix, a release or a date that the user hasn't.
-
 **Ask once**, with these choices:
 
 1. Post it and close the issue
 2. Post it and leave the issue open
 3. Don't post it
 
-Leave out the first choice when it doesn't apply: the verdict is "Not enough to tell", the issue is already closed, or the user can't close it (on GitHub, `gh api repos/<owner>/<repo> --jq .permissions.triage` is false and they didn't open it). If they want the wording changed, change it and show it again. If they disagree with the verdict, their word settles what's intended: go to section 5.
+Leave out the first choice when it doesn't apply: the verdict is "Not enough to tell", the issue is already closed, or the user can't close it. If they want the wording changed, change it and show it again. If they disagree with the verdict, their word settles what's intended: go to section 5.
 
-Before posting, check for new comments since you loaded the issue. If one changes the answer, go back to the user.
-
-For Linear, post the comment with its tools, and close the issue by changing its status as `references/issues.md` describes. For GitHub, write the comment to a file, because backticks and quotes get mangled on the command line:
-
-```bash
-gh issue comment <url> --body-file <file>
-gh issue close <url> --reason "<reason>"
-```
-
-- **Already fixed**: `completed`
-- **Works as intended** or **Already possible**: `not planned`
-- **Duplicate**: use `gh issue close <url> --duplicate-of <number>` instead
+Then post and close it as `references/issues.md` describes. **Already fixed** counts as done, and **Works as intended** and **Already possible** as won't be done. If a new comment changes the answer, go back to the user instead.
 
 Share the link to the comment, and say whether the issue is now closed.
 

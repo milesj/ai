@@ -1,6 +1,6 @@
 # AI
 
-Skills and agents for AI coding tools. They cover planning, building, reviewing, auditing, debugging and documenting code, and they keep plans, specs and decisions in the repository, where people and agents can find them later.
+Skills and agents for AI coding tools. They cover triaging, planning, building, reviewing, auditing, debugging and documenting code, and they keep plans, specs and decisions in the repository, where people and agents can find them later.
 
 - [`skills`](skills): workflows that you start by asking for them. They aren't tied to one tool, though not every part works everywhere (see [Supported tools](#supported-tools)).
 - [`agents`](agents): subagents with a single role, for Claude Code only.
@@ -10,6 +10,7 @@ Skills and agents for AI coding tools. They cover planning, building, reviewing,
 
 | Skill                                                            | What it does                                                                                                                                                    | Example                             |
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| [`triage`](skills/triage/SKILL.md)                               | Sorts open issues and pull requests into what is ready, what needs your decision and what can be closed, then applies what you approve                          | "Triage moon"                       |
 | [`create-plan`](skills/create-plan/SKILL.md)                     | Researches the code, settles open questions with you, and writes a reviewed implementation plan                                                                 | "Plan out the lockfile parser"      |
 | [`implement-plan`](skills/implement-plan/SKILL.md)               | Carries out a plan step by step, with your review before each commit, then reviews the whole result, replaces the plan with a spec, and saves what's left to do | "Implement the lockfile plan"       |
 | [`create-or-update-spec`](skills/create-or-update-spec/SKILL.md) | Writes down how a system is meant to work, from a plan or by working it out with you                                                                            | "Write a spec for the cache"        |
@@ -28,8 +29,11 @@ The skills stop for your approval at the points that matter. They don't push or 
 ```mermaid
 flowchart LR
     idea["Idea"] --> cp["create-plan"]
+    triage["triage"] -->|"bugs"| issue["debug-issue"]
+    triage -->|"agreed features"| cp
+    triage -->|"pull requests"| pr["review-pr"]
     audit["audit-rust"] -->|"large fixes"| cp
-    issue["debug-issue"] -->|"large fixes, features"| cp
+    issue -->|"large fixes, features"| cp
     cp -->|"docs/plans"| ip["implement-plan"]
     ip -->|"when it's built"| spec["create-or-update-spec"]
     ip -->|"wider decisions"| adr["create-adr"]
@@ -161,7 +165,7 @@ To install a single skill, replace `*` with its name, such as `skills/write-docs
 - Git
 - [GitHub CLI](https://cli.github.com), signed in, for `review-pr` and `debug-issue`, and for the other skills when they work from a GitHub issue or pull request
 - [Linear's MCP server](https://linear.app/docs/mcp), connected in your coding tool, or a `LINEAR_API_KEY` environment variable, to work from Linear issues
-- Python 3 for `usage-report`
+- Python 3 for `triage` and `usage-report`
 - A Rust toolchain for `audit-rust`. It uses [cargo-nextest](https://nexte.st) if it's installed.
 
 ## Supported tools

@@ -63,6 +63,26 @@ Commenting, closing, and changing a status or label all need the user's clear ye
 
 **A comment in Linear can become public.** Some teams sync Linear with GitHub, and a reply in the synced thread is posted on the GitHub issue too. Before commenting, check whether the issue or thread is synced. If it is, or you can't tell, tell the user, and write the comment as if it were public.
 
+**Write a reply for the person who took the time to report something:**
+
+- Start with the answer, then the reason.
+- Show how you know: the version, and a link to the docs, commit, release or other issue.
+- Say what they can do instead, with a snippet if that helps.
+- If part of their report was right, say so.
+- Keep it short and friendly, and don't lecture.
+- Unless only the team can read it, use only what is public. Leave out local paths, and plans, specs or branches that haven't been pushed.
+- Don't promise a fix, a release or a date that the user hasn't.
+
+Check for new comments right before posting, since one may change the answer. Post from a file, because backticks and quotes get mangled on the command line:
+
+```bash
+gh issue comment <url> --body-file <file>
+gh issue close <url> --reason "<completed or not planned>"
+gh issue close <url> --duplicate-of <number>
+```
+
+Closing and labelling on GitHub need the triage permission (`gh api repos/<owner>/<repo> --jq .permissions.triage`), though people can always close their own issues.
+
 Linear has no open and closed. Each team names its own statuses, and each status has a type. To close an issue, move it to the team's status of the type that fits:
 
 | Outcome | GitHub reason | Linear type |
